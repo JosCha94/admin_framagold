@@ -13,19 +13,30 @@ export default {
   ],
   theme: {
     extend: {
+      container: {
+        center: true, // Centra automáticamente el contenedor
+        padding: "1rem", // Agrega un padding predeterminado
+        screens: {
+          sm: "100%", // Ancho máximo para pantallas pequeñas
+          md: calc(768), // Ancho máximo para pantallas medianas
+          lg: calc(1024), // Ancho máximo para pantallas grandes
+          xl: calc(1280), // Ancho máximo para pantallas extra grandes
+          "2xl": calc(1440), // Ancho máximo para pantallas muy grandes
+        },
+      },
       fontSize: {
-        sm: "calc(14)",
-        base: "calc(16)",
-        lg: "calc(18)",
-        xl: "calc(20)",
-        "2xl": "calc(22)",
-        "3xl": "calc(28)",
-        "4xl": "calc(32)",
-        "5xl": "calc(35)",
-        "6xl": "calc(42)",
-        "7xl": "calc(45)",
-        "8xl": "calc(48)",
-        "9xl": "calc(66)",
+        sm: calc(14),
+        base: calc(16),
+        lg: calc(18),
+        xl: calc(20),
+        "2xl": calc(22),
+        "3xl": calc(28),
+        "4xl": calc(32),
+        "5xl": calc(35),
+        "6xl": calc(42),
+        "7xl": calc(45),
+        "8xl": calc(48),
+        "9xl": calc(66),
       },
       colors: {
         background: "hsl(var(--background))",
@@ -33,6 +44,8 @@ export default {
         white: "#FFFFFF",
         white2: "#FCFCFC",
         negro: "#424242",
+        gris: "#CDCDCD",
+        dorado: "#E0B046",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
