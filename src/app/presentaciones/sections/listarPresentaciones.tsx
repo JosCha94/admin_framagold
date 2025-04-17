@@ -41,7 +41,7 @@ export default function ListarPresentaciones({ setActiva, reload }: Props) {
     <div className='grid grid-cols-2 gap-15'>
       {Array.isArray(data) ? (
         data.map((item, index) => (
-          <a title='Clic para editar' key={index} className='text-20 cursor-pointer'
+          <a title='Clic para editar' key={index} className={`text-20 decoration-none cursor-pointer ${item.estado === 0 ? 'text-red-500' : ''}`}
             onClick={() => setActiva({ id: item.id, nombre: item.nombre, estado: item.estado })}>{item.nombre}</a>
         ))
       ) : (
