@@ -1,14 +1,14 @@
 'use client'
 import { useEffect, useState } from 'react'
 interface Props {
-  setActiva: React.Dispatch<React.SetStateAction<{ id: number; nombre: string; estado: boolean; }>>;
+  setActiva: React.Dispatch<React.SetStateAction<{ id: number; nombre: string; estado: number; }>>;
   reload?: number;
 }
 export default function ListarPresentaciones({ setActiva, reload }: Props) {
   interface Categoria {
     id: number;
     nombre: string;
-    estado: boolean;
+    estado: number;
   }
 
   const [data, setData] = useState<Categoria[]>([]);

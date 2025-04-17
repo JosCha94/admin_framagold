@@ -4,8 +4,10 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@radix-ui/react-label';
 import { Input } from '@/components/ui/input';
 import ContactoRedes from './sections/contacto-redes';
+import { useAuth } from "@/context/AuthContext";
 
 export default function Contacto() {
+  const { loged } = useAuth();
   const [formData, setFormData] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | { ico: string; txt: string; link: string; tipo: string }[] | null }>({});
 
 
@@ -53,6 +55,7 @@ export default function Contacto() {
         method: 'POST', // Cambia a 'PUT' o 'PATCH' si estás actualizando datos
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${loged?.token}`
         },
         body: JSON.stringify({
           page: "contacto",

@@ -2,14 +2,17 @@
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useState } from 'react';
+import { useAuth } from "@/context/AuthContext";
 
 interface Props {
   setReload?: React.Dispatch<React.SetStateAction<number>>;
 }
 
 export default function CrearCategoria({ setReload }: Props) {
+  const { loged } = useAuth();
   const [categoria, setCategoria] = useState<string | null>(null);
   const [respuesta, setRespuesta] = useState<string | null>(null);
+
   interface Categoria {
     categoria: string;
   }
@@ -18,12 +21,12 @@ export default function CrearCategoria({ setReload }: Props) {
 
     const fetchData = async () => {
       try {
-        const token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vMTI3LjAuMC4xOjgwMDAvYXBpL2xvZ2luX3VzZXIiLCJpYXQiOjE3NDQ5MjcyOTcsImV4cCI6MTc0NDkzMDg5NywibmJmIjoxNzQ0OTI3Mjk3LCJqdGkiOiJRYjZyTUlMMDc3WGR4Z2lhIiwic3ViIjoiMSIsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.AClvB9ZjhpW7ms54f5vc2IWYa-OJJsLl0s1PY5koj3g"
+
         const response = await fetch('http://127.0.0.1:8000/api/crear_categoria', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
+            'Authorization': `Bearer ${loged?.token}`
           },
           body: JSON.stringify({
             categoria: categoria,

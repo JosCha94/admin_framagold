@@ -5,7 +5,7 @@ import EditarPresentacion from "./editarPresentacion";
 import CrearPresentacion from "./crearPresentacion";
 
 export default function PagePresentaciones() {
-  const [activa, setActiva] = useState<{ id: number, nombre: string, estado: boolean }>({ id: 0, nombre: "", estado: false });
+  const [activa, setActiva] = useState<{ id: number, nombre: string, estado: number }>({ id: 0, nombre: "", estado: 0 });
   const [reload, setReload] = useState(0);
 
   return (

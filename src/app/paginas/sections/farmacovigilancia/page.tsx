@@ -3,9 +3,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@radix-ui/react-label";
 import { useEffect, useState } from "react";
-
+import { useAuth } from "@/context/AuthContext";
 
 export default function Farmacovigilancia() {
+  const { loged } = useAuth();
   const [formData, setFormData] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | null }>({});
 
 
@@ -53,6 +54,7 @@ export default function Farmacovigilancia() {
         method: 'POST', // Cambia a 'PUT' o 'PATCH' si estás actualizando datos
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${loged?.token}`
         },
         body: JSON.stringify({
           page: "farmacovigilancia",

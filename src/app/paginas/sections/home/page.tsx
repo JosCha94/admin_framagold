@@ -5,9 +5,10 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import ImagesBanner from "./home-banner";
 import HomeServicios from "./home-servicios";
-// import NosotrosCertificados from "./nosotros/nosotros-certificados";
+import { useAuth } from "@/context/AuthContext";
 
 export default function Home() {
+  const { loged } = useAuth();
   const [formData, setFormData] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | null }>({});
 
   useEffect(() => {
@@ -54,6 +55,7 @@ export default function Home() {
         method: 'POST', // Cambia a 'PUT' o 'PATCH' si estás actualizando datos
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${loged?.token}`
         },
         body: JSON.stringify({
           page: "home",

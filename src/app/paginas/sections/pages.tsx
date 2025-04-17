@@ -7,6 +7,7 @@ import Pedidos from "./pedidos";
 import Contacto from "./contacto/page";
 import { useState } from "react";
 
+
 export default function Pages() {
   const [activePage, setActivePage] = useState("home");
   return (

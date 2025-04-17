@@ -3,8 +3,10 @@ import { Label } from "@/components/ui/label"
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import ListaProveedores from "./lista-proveedores";
+import { useAuth } from "@/context/AuthContext";
 
 export default function Proveedores() {
+  const { loged } = useAuth();
   const [formData, setFormData] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | null }>({});
 
 
@@ -52,6 +54,7 @@ export default function Proveedores() {
         method: 'POST', // Cambia a 'PUT' o 'PATCH' si estás actualizando datos
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${loged?.token}`
         },
         body: JSON.stringify({
           page: "proveedores",

@@ -3,33 +3,34 @@ import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 
 interface Props {
-  activa: { id: number; nombre: string; estado: boolean };
-  setActiva: React.Dispatch<React.SetStateAction<{ id: number; nombre: string; estado: boolean }>>;
+  activa: { id: number; nombre: string; estado: number };
+  setActiva: React.Dispatch<React.SetStateAction<{ id: number; nombre: string; estado: number }>>;
   setReload?: React.Dispatch<React.SetStateAction<number>>;
 }
 
 export default function EditarPresentacion({ activa, setActiva, setReload }: Props) {
-
+  const { loged } = useAuth();
   const [respuesta, setRespuesta] = useState<string | null>(null);
 
   interface Presentacion {
     id: number;
     presentacion: string;
-    estado: boolean;
+    estado: number;
   }
 
   const handleGuardar = async ({ id, presentacion, estado }: Presentacion) => {
 
     const fetchData = async () => {
       try {
-        const token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vMTI3LjAuMC4xOjgwMDAvYXBpL2xvZ2luX3VzZXIiLCJpYXQiOjE3NDQ5MjcyOTcsImV4cCI6MTc0NDkzMDg5NywibmJmIjoxNzQ0OTI3Mjk3LCJqdGkiOiJRYjZyTUlMMDc3WGR4Z2lhIiwic3ViIjoiMSIsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.AClvB9ZjhpW7ms54f5vc2IWYa-OJJsLl0s1PY5koj3g"
+
         const response = await fetch('http://127.0.0.1:8000/api/editar_presentacion', {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
+            'Authorization': `Bearer ${loged?.token}`
           },
           body: JSON.stringify({
             id: id,
@@ -48,7 +49,7 @@ export default function EditarPresentacion({ activa, setActiva, setReload }: Pro
           setRespuesta(null);
         }, 2000);
         setTimeout(() => {
-          setActiva({ id: 0, nombre: "", estado: false });
+          setActiva({ id: 0, nombre: "", estado: 0 });
         }, 5000);
 
       } catch (error) {
@@ -73,7 +74,11 @@ export default function EditarPresentacion({ activa, setActiva, setReload }: Pro
           onChange={(e) => setActiva({ ...activa, nombre: e.target.value })}
         />
 
-        <RadioGroup defaultValue={String(activa.estado)} className="mt-20 grid gap-10">
+        <RadioGroup
+          value={String(activa.estado)}
+          className="mt-20 grid gap-10"
+          onValueChange={(value) => setActiva({ ...activa, estado: parseInt(value) })}
+        >
           <div className="flex items-center space-x-2">
             <RadioGroupItem className="h-20 w-20" value="0" id="0" />
             <Label className="text-20" htmlFor="0">Desactivado</Label>
@@ -82,7 +87,7 @@ export default function EditarPresentacion({ activa, setActiva, setReload }: Pro
             <RadioGroupItem className="h-20 w-20" value="1" id="1" />
             <Label className="text-20" htmlFor="1">Activado</Label>
           </div>
-        </RadioGroup>
+        </RadioGroup >
 
         <Button
           variant="boton"
@@ -91,11 +96,13 @@ export default function EditarPresentacion({ activa, setActiva, setReload }: Pro
           Guardar Cambios
         </Button>
 
-        {respuesta && (
-          <div className="mt-20">
-            <h2 className="text-20">{respuesta}</h2>
-          </div>
-        )}
+        {
+          respuesta && (
+            <div className="mt-20">
+              <h2 className="text-20">{respuesta}</h2>
+            </div>
+          )
+        }
       </>
     ) : ('')
 

@@ -7,9 +7,10 @@ import { Button } from '@/components/ui/button';
 import NosotrosValores from "./nosotros-valores";
 import NosotrosHistoria from "./nosotros-historia";
 import NosotrosCertificados from "./nosotros-certificados";
+import { useAuth } from "@/context/AuthContext";
 
 export default function Nosotros() {
-
+  const { loged } = useAuth();
   const [formData, setFormData] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | null }>({});
 
 
@@ -57,6 +58,7 @@ export default function Nosotros() {
         method: 'POST', // Cambia a 'PUT' o 'PATCH' si estás actualizando datos
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${loged?.token}`
         },
         body: JSON.stringify({
           page: "nosotros",
