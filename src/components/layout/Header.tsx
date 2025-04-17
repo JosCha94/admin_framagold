@@ -9,8 +9,8 @@ const Header = () => {
       <div className="flex gap-20 [&_a]:text-black [&_a]:text-20 [&_a]:font-500">
         <Link href="/">Home</Link>
         <Link href="/paginas">Paginas</Link>
-        <Link href="/proveedores">Proveedores</Link>
-        <Link href="/farmacovigilancia">Farmacovigilancia</Link>
+        <Link href="/categorias">Categorias</Link>
+        <Link href="/presentaciones">Presentaciones</Link>
         <Link href="/pedidos">Pedidos</Link>
         <Link href="/contacto">Contacto</Link>
       </div>
