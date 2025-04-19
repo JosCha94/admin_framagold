@@ -5,18 +5,18 @@ interface Props {
   reload?: number;
 }
 export default function ListarPresentaciones({ setActiva, reload }: Props) {
-  interface Categoria {
+  interface Item {
     id: number;
     nombre: string;
     estado: number;
   }
 
-  const [data, setData] = useState<Categoria[]>([]);
+  const [data, setData] = useState<Item[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await fetch('http://127.0.0.1:8000/api/listar_presentaciones', {
+        const response = await fetch('http://127.0.0.1:8000/api/presentaciones/listar', {
           headers: {
             'Content-Type': 'application/json',
           }

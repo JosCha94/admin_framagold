@@ -26,7 +26,7 @@ export default function EditarPresentacion({ activa, setActiva, setReload }: Pro
     const fetchData = async () => {
       try {
 
-        const response = await fetch('http://127.0.0.1:8000/api/editar_presentacion', {
+        const response = await fetch('http://127.0.0.1:8000/api/presentaciones/editar', {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',

@@ -26,7 +26,7 @@ export default function EditarCategoria({ activa, setActiva, setReload }: Props)
     const fetchData = async () => {
       try {
 
-        const response = await fetch('http://127.0.0.1:8000/api/editar_categoria', {
+        const response = await fetch('http://127.0.0.1:8000/api/categorias/editar', {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
