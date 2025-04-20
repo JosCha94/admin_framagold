@@ -25,7 +25,7 @@ const AuthContext = createContext<AuthContextProps | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [loged, setLoged] = useState<User | null>({
     user: "User",
-    token: "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vMTI3LjAuMC4xOjgwMDAvYXBpL2xvZ2luX3VzZXIiLCJpYXQiOjE3NDUwMzY2MjYsImV4cCI6MTc0NTA0MDIyNiwibmJmIjoxNzQ1MDM2NjI2LCJqdGkiOiJjaEplbFhTUU1YZU9YRDBhIiwic3ViIjoiMSIsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.gMh1UPHcB7SH0wdah7mr7Ec5lpwLuF9qgBJ8XRl079k",
+    token: "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vMTI3LjAuMC4xOjgwMDAvYXBpL2xvZ2luX3VzZXIiLCJpYXQiOjE3NDUxMTk1MjgsImV4cCI6MTc0NTEyMzEyOCwibmJmIjoxNzQ1MTE5NTI4LCJqdGkiOiI5SFBOaWthYzZHRGZ5eEZzIiwic3ViIjoiMSIsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.SfPlScbrmoLusOlMZBLm97zugEXrrZioWh4Kv4UMBRM",
   });
   const [pedido, setPedido] = useState<Pedido[]>([]);
   // () => {

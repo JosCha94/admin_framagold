@@ -1,7 +1,7 @@
 'use client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useAuth } from "@/context/AuthContext";
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -16,16 +16,17 @@ import {
 
 interface Props {
   setReload?: React.Dispatch<React.SetStateAction<number>>;
+  categoria: { id: number; nombre: string; }[];
 }
 
-export default function CrearProducto({ setReload }: Props) {
+export default function CrearProducto({ setReload, categoria }: Props) {
   const { loged } = useAuth();
   const [item, setItem] = useState<{ nombre: string; descripcion: string; categoria: number }>({
     nombre: '',
     descripcion: '',
     categoria: 0,
   });
-  const [categoria, setCategoria] = useState<{ id: number; nombre: string; }[]>([]);
+
   const [respuesta, setRespuesta] = useState<string | null>(null);
 
   interface Producto {
@@ -34,32 +35,32 @@ export default function CrearProducto({ setReload }: Props) {
     categoria: number;
   }
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await fetch('http://127.0.0.1:8000/api/categorias/listar', {
-          headers: {
-            'Content-Type': 'application/json',
-          }
-        });
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     try {
+  //       const response = await fetch('http://127.0.0.1:8000/api/categorias/listar', {
+  //         headers: {
+  //           'Content-Type': 'application/json',
+  //         }
+  //       });
 
-        if (!response.ok) {
-          throw new Error('Error al obtener los datos');
-        }
+  //       if (!response.ok) {
+  //         throw new Error('Error al obtener los datos');
+  //       }
 
-        const jsonData = await response.json();
-        // console.log('Datos obtenidos:', jsonData.data);
-        setCategoria(jsonData.data.map((cat: { id: number; nombre: string }) => ({
-          id: cat.id,
-          nombre: cat.nombre,
-        })));
-      } catch (error) {
-        console.error('Error al obtener los datos:', error);
-      }
-    };
+  //       const jsonData = await response.json();
+  //       // console.log('Datos obtenidos:', jsonData.data);
+  //       setCategoria(jsonData.data.map((cat: { id: number; nombre: string }) => ({
+  //         id: cat.id,
+  //         nombre: cat.nombre,
+  //       })));
+  //     } catch (error) {
+  //       console.error('Error al obtener los datos:', error);
+  //     }
+  //   };
 
-    fetchData();
-  }, []);
+  //   fetchData();
+  // }, []);
 
   const handleGuardar = async ({ nombre, descripcion, categoria }: Producto) => {
 
@@ -136,6 +137,7 @@ export default function CrearProducto({ setReload }: Props) {
 
       <div className='flex'>
         <Button
+          className='mt-20'
           variant="boton"
           size="boton"
           onClick={() => item && handleGuardar({ nombre: item.nombre, descripcion: item.descripcion, categoria: item.categoria })} >

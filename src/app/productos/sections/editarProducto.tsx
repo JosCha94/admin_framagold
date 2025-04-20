@@ -5,14 +5,16 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Textarea } from "@/components/ui/textarea";
+import BorrarAgregarCategorias from "./borrarAgregarCategorias";
 
 interface Props {
   activa: { id: number; nombre: string; descripcion: string; estado: number };
   setActiva: React.Dispatch<React.SetStateAction<{ id: number; nombre: string; descripcion: string; estado: number }>>;
   setReload?: React.Dispatch<React.SetStateAction<number>>;
+  categoria: { id: number; nombre: string; }[];
 }
 
-export default function EditarProducto({ activa, setActiva, setReload }: Props) {
+export default function EditarProducto({ activa, setActiva, setReload, categoria }: Props) {
   const { loged } = useAuth();
   const [respuesta, setRespuesta] = useState<string | null>(null);
 
@@ -68,51 +70,74 @@ export default function EditarProducto({ activa, setActiva, setReload }: Props) 
 
 
   return (
-
     activa.id !== 0 ? (
       <>
         <h2 className="pl-150">Editar Producto</h2>
-        <Input
-          className="h-30 mt-25"
-          type="text"
-          value={activa.nombre}
-          onChange={(e) => setActiva({ ...activa, nombre: e.target.value })}
-        />
-        <Textarea
-          className="h-30 mt-25"
-          value={activa.descripcion}
-          onChange={(e) => setActiva({ ...activa, descripcion: e.target.value })}
-        />
+        <div>
+          <Label htmlFor="nombre" className="mt-25 text-18">Producto</Label>
+          <Input
+            id="nombre"
+            className="h-30 mt-8"
+            type="text"
+            value={activa.nombre}
+            onChange={(e) => setActiva({ ...activa, nombre: e.target.value })}
+          />
+        </div>
 
-        <RadioGroup
-          value={String(activa.estado)}
-          className="mt-20 grid gap-10"
-          onValueChange={(value) => setActiva({ ...activa, estado: parseInt(value) })}
-        >
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem className="h-20 w-20" value="0" id="0" />
-            <Label className="text-20" htmlFor="0">Desactivado</Label>
+        <div>
+          <Label htmlFor="descripcion" className="mt-25 text-18">Descripcion</Label>
+          <Textarea
+            id="descripcion"
+            className="h-30 mt-8"
+            value={activa.descripcion}
+            onChange={(e) => setActiva({ ...activa, descripcion: e.target.value })}
+          />
+        </div>
+
+        <div className="w-full flex justify-between">
+          <div>
+            <Label htmlFor="estados" className="mt-20 text-18">Estados</Label>
+            <RadioGroup
+              id="estados"
+              value={String(activa.estado)}
+              className="mt-8 grid gap-10"
+              onValueChange={(value) => setActiva({ ...activa, estado: parseInt(value) })}
+            >
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem className="h-20 w-20" value="0" id="0" />
+                <Label className="text-20" htmlFor="0">Desactivado</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem className="h-20 w-20" value="1" id="1" />
+                <Label className="text-20" htmlFor="1">Activado</Label>
+              </div>
+            </RadioGroup >
+
+            <Button
+              className="mt-20"
+              variant="boton"
+              size="boton"
+              onClick={() => handleGuardar({ id: activa.id, nombre: activa.nombre, descripcion: activa.descripcion, estado: activa.estado })} >
+              Guardar Cambios
+            </Button>
+
+            {
+              respuesta && (
+                <div className="mt-20">
+                  <h2 className="text-20">{respuesta}</h2>
+                </div>
+              )
+            }
           </div>
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem className="h-20 w-20" value="1" id="1" />
-            <Label className="text-20" htmlFor="1">Activado</Label>
+          <div>
+            <Label className="mt-20 mb-8 text-18">Categorias</Label>
+            <BorrarAgregarCategorias categoria={categoria} id={activa.id} />
           </div>
-        </RadioGroup >
 
-        <Button
-          variant="boton"
-          size="boton"
-          onClick={() => handleGuardar({ id: activa.id, nombre: activa.nombre, descripcion: activa.descripcion, estado: activa.estado })} >
-          Guardar Cambios
-        </Button>
+        </div>
 
-        {
-          respuesta && (
-            <div className="mt-20">
-              <h2 className="text-20">{respuesta}</h2>
-            </div>
-          )
-        }
+
+
       </>
     ) : ('')
 
