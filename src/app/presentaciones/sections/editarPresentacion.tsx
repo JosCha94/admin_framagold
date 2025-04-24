@@ -2,18 +2,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 
 interface Props {
   activa: { id: number; nombre: string; estado: number };
   setActiva: React.Dispatch<React.SetStateAction<{ id: number; nombre: string; estado: number }>>;
   setReload?: React.Dispatch<React.SetStateAction<number>>;
+  setRespuesta: React.Dispatch<React.SetStateAction<string | null>>;
 }
 
-export default function EditarPresentacion({ activa, setActiva, setReload }: Props) {
+export default function EditarPresentacion({ activa, setActiva, setReload, setRespuesta }: Props) {
   const { loged } = useAuth();
-  const [respuesta, setRespuesta] = useState<string | null>(null);
 
   interface Presentacion {
     id: number;
@@ -92,17 +91,10 @@ export default function EditarPresentacion({ activa, setActiva, setReload }: Pro
         <Button
           variant="boton"
           size="boton"
+          className="mt-20"
           onClick={() => handleGuardar({ id: activa.id, presentacion: activa.nombre, estado: activa.estado })} >
           Guardar Cambios
         </Button>
-
-        {
-          respuesta && (
-            <div className="mt-20">
-              <h2 className="text-20">{respuesta}</h2>
-            </div>
-          )
-        }
       </>
     ) : ('')
 

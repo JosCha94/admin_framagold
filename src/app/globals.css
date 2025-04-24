@@ -135,5 +135,5 @@
 }
 
 h2 {
-  @apply text-25 font-semibold leading-7;
+  @apply text-25 font-semibold;
 }

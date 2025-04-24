@@ -1,0 +1,115 @@
+'use client'
+import { useEffect, useState } from "react";
+import Categorias from "./categorias";
+import Lotes from "./lotes";
+import Productos from "./productos";
+import EditarProducto from "./editarProducto";
+import BorrarAgregarCategorias from "./borrarAgregarCategorias";
+
+
+
+export default function PageLotesProductos() {
+
+  const [categoriaId, setCategoriaId] = useState<number | null>(null);
+  const [productoId, setProductoId] = useState<number | null>(null);
+  const [productos, setProductos] = useState<{ id: number, nombre: string, descripcion: string, estado: number, categoria: number }[]>([]);
+  const [buscarProductos, setBuscarProductos] = useState("");
+  const [categorias, setCategorias] = useState<{ id: number; nombre: string; }[]>([]);
+  const [editarProducto, setEditarProducto] = useState(false)
+  const [reload, setReload] = useState(0);
+  const [respuesta, setRespuesta] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await fetch('http://127.0.0.1:8000/api/categorias/listar', {
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error('Error al obtener los datos');
+          return
+        }
+
+        const jsonData = await response.json();
+        // console.log('Datos obtenidos:', jsonData.data);
+        setCategorias(jsonData.data.map((cat: { id: number; nombre: string }) => ({
+          id: cat.id,
+          nombre: cat.nombre,
+        })));
+      } catch (error) {
+        console.error('Error al listar categorias:', error);
+        setRespuesta("Error al asignar la categoría");
+        setTimeout(() => {
+          setRespuesta(null);
+        }, 2000);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+
+  return (
+    <>
+      <section className="container py-30 min-h-screen max-h-auto">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-5 ">
+          <div className={`${editarProducto != false ? "col-span-3" : "col-span-5"}`}>
+            <Categorias
+              setCategoriaId={setCategoriaId}
+              setProductoId={setProductoId}
+              categoriaId={categoriaId}
+              setBuscarProductos={setBuscarProductos}
+              categorias={categorias}
+            />
+
+            {categoriaId && (
+              <Productos
+                setBuscarProductos={setBuscarProductos}
+                buscarProductos={buscarProductos}
+                categoriaId={categoriaId!}
+                setProductoId={setProductoId}
+                productoId={productoId}
+                setProductos={setProductos}
+                productos={productos}
+                setEditarProducto={setEditarProducto}
+                editarProducto={editarProducto}
+                reload={reload}
+                setRespuesta={setRespuesta}
+              />
+            )}
+            {productoId != null && (
+              <Lotes
+                productoId={productoId}
+                setRespuesta={setRespuesta}
+              />
+            )}
+            {respuesta && (
+              <div className="col-span-2 h-[20%] p-20">
+                <h2 className="pl-150">{respuesta}</h2>
+              </div>
+            )}
+          </div>
+          {editarProducto != false ? (
+            <div className="col-span-2">
+              <EditarProducto
+                productoId={productoId}
+                productos={productos}
+                setRespuesta={setRespuesta}
+                setReload={setReload} />
+              <BorrarAgregarCategorias
+                categorias={categorias}
+                productoId={productoId}
+                productos={productos}
+                setRespuesta={setRespuesta} />
+            </div>
+          ) : ('')}
+        </div>
+
+      </section>
+    </>
+  );
+}
+

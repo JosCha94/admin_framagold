@@ -7,6 +7,7 @@ import CrearCategoria from "./crearCategoria";
 export default function PageCategorias() {
   const [activa, setActiva] = useState<{ id: number, nombre: string, estado: number }>({ id: 0, nombre: "", estado: 0 });
   const [reload, setReload] = useState(0);
+  const [respuesta, setRespuesta] = useState<string | null>(null);
 
   return (
     <section className="container w-full min-h-[80vh] bg-white2">
@@ -18,10 +19,15 @@ export default function PageCategorias() {
           </div>
         </div>
         <div className="h-full p-20">
-          <EditarCategoria activa={activa} setActiva={setActiva} setReload={setReload} />
+          <EditarCategoria activa={activa} setActiva={setActiva} setReload={setReload} setRespuesta={setRespuesta} />
         </div>
+        {respuesta && (
+          <div className="col-span-2 h-[20%] p-20">
+            <h2 className="pl-150">{respuesta}</h2>
+          </div>
+        )}
         <div className="col-span-2 h-[20%] p-20">
-          <CrearCategoria setReload={setReload} />
+          <CrearCategoria setReload={setReload} setRespuesta={setRespuesta} />
         </div>
       </div>
     </section >

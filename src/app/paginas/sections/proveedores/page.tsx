@@ -94,7 +94,7 @@ export default function Proveedores() {
 
       {/* ------------------------ BOTON GUARDAR ------------------------ */}
       <div className='col-span-2 w-full flex justify-center items-center'>
-        <Button className='h-45 bg-blue-500 px-10 py-5 mt-15' variant="default" type="button" onClick={handleGuardar}>
+        <Button className='h-45 mt-15' variant="boton" size="boton" type="button" onClick={handleGuardar}>
           Guardar
         </Button>
       </div>

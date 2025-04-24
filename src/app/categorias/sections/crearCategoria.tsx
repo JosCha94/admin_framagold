@@ -6,12 +6,13 @@ import { useAuth } from "@/context/AuthContext";
 
 interface Props {
   setReload?: React.Dispatch<React.SetStateAction<number>>;
+  setRespuesta: React.Dispatch<React.SetStateAction<string | null>>;
 }
 
-export default function CrearCategoria({ setReload }: Props) {
+export default function CrearCategoria({ setReload, setRespuesta }: Props) {
   const { loged } = useAuth();
   const [categoria, setCategoria] = useState<string | null>(null);
-  const [respuesta, setRespuesta] = useState<string | null>(null);
+
 
   interface Categoria {
     categoria: string;
@@ -33,10 +34,12 @@ export default function CrearCategoria({ setReload }: Props) {
           }),
         });
 
-        if (!response.ok) {
-          throw new Error('Error al guardar los datos');
-        }
         const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.message || 'Error al guardar los datos');
+          return
+        }
+
         setRespuesta(data.message);
         setReload?.((prev) => prev + 1);
         setTimeout(() => {
@@ -49,7 +52,9 @@ export default function CrearCategoria({ setReload }: Props) {
       } catch (error) {
         console.error('Error al guardar los datos:', error);
         setRespuesta(error instanceof Error ? error.message : "Error desconocido");
-
+        setTimeout(() => {
+          setRespuesta(null);
+        }, 2000);
       }
     };
     fetchData();
@@ -57,24 +62,27 @@ export default function CrearCategoria({ setReload }: Props) {
 
   return (
     <div className='flex'>
-      <div>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleGuardar({ categoria: categoria || "" });
+        }}
+      >
         <h2>Crear Categoria</h2>
 
         <Input
           placeholder='Nombre de la categoria'
           className='w-300 mt-30 h-30'
-          onChange={(e) => setCategoria(e.target.value)} />
+          onChange={(e) => setCategoria(e.target.value)}
+          required />
         <Button
           variant="boton"
           size="boton"
-          onClick={() => categoria && handleGuardar({ categoria })} >
-          Guardar Cambios
+          className="mt-20"
+          type="submit" >
+          Crear Categoria
         </Button>
-      </div>
-      <div className='pl-30 flex items-center'>
-
-        {respuesta && <p className='text-20 '>{respuesta}</p>}
-      </div>
+      </form>
     </div>
   )
 }

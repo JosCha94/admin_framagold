@@ -2,21 +2,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+
 import { useAuth } from "@/context/AuthContext";
 import { Textarea } from "@/components/ui/textarea";
-import BorrarAgregarCategorias from "./borrarAgregarCategorias";
+
 
 interface Props {
   activa: { id: number; nombre: string; descripcion: string; estado: number };
   setActiva: React.Dispatch<React.SetStateAction<{ id: number; nombre: string; descripcion: string; estado: number }>>;
   setReload?: React.Dispatch<React.SetStateAction<number>>;
-  categoria: { id: number; nombre: string; }[];
+  setRespuesta: React.Dispatch<React.SetStateAction<string | null>>;
 }
 
-export default function EditarProducto({ activa, setActiva, setReload, categoria }: Props) {
+export default function EditarProducto({ activa, setActiva, setReload, setRespuesta }: Props) {
   const { loged } = useAuth();
-  const [respuesta, setRespuesta] = useState<string | null>(null);
 
   interface Producto {
     id: number;
@@ -94,9 +93,9 @@ export default function EditarProducto({ activa, setActiva, setReload, categoria
           />
         </div>
 
-        <div className="w-full flex justify-between">
+        <div className="w-full">
           <div>
-            <Label htmlFor="estados" className="mt-20 text-18">Estados</Label>
+            <Label htmlFor="estados" className="mt-20 text-18">Estado</Label>
             <RadioGroup
               id="estados"
               value={String(activa.estado)}
@@ -121,23 +120,8 @@ export default function EditarProducto({ activa, setActiva, setReload, categoria
               Guardar Cambios
             </Button>
 
-            {
-              respuesta && (
-                <div className="mt-20">
-                  <h2 className="text-20">{respuesta}</h2>
-                </div>
-              )
-            }
           </div>
-          <div>
-            <Label className="mt-20 mb-8 text-18">Categorias</Label>
-            <BorrarAgregarCategorias categoria={categoria} id={activa.id} />
-          </div>
-
-        </div>
-
-
-
+        </div >
       </>
     ) : ('')
 

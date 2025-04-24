@@ -12,7 +12,7 @@ const Header = () => {
         <Link href="/categorias">Categorias</Link>
         <Link href="/presentaciones">Presentaciones</Link>
         <Link href="/productos">Productos</Link>
-        <Link href="/contacto">Contacto</Link>
+        <Link href="/lotes_productos">Productos_Lotes</Link>
       </div>
     </header>
   );
