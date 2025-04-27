@@ -29,8 +29,9 @@ export default function PageLotesProductos() {
         });
 
         if (!response.ok) {
-          throw new Error('Error al obtener los datos');
-          return
+          const errorData = await response.json(); // <-- leer detalle del error
+          console.error('Error del servidor:', errorData);
+          throw new Error(errorData.message || response.statusText);
         }
 
         const jsonData = await response.json();
@@ -40,8 +41,8 @@ export default function PageLotesProductos() {
           nombre: cat.nombre,
         })));
       } catch (error) {
-        console.error('Error al listar categorias:', error);
-        setRespuesta("Error al asignar la categoría");
+        console.error('Error:', error);
+        setRespuesta("Error al listar las categoría");
         setTimeout(() => {
           setRespuesta(null);
         }, 2000);

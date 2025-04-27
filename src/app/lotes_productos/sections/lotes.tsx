@@ -37,14 +37,15 @@ export default function Lotes({ productoId, setRespuesta }: LotesProps) {
       try {
         const res = await fetch(`http://localhost:8000/api/lotes/${productoId}`);
         if (!res.ok) {
-          throw new Error(res.statusText);
-          return
+          const errorData = await res.json(); // <-- leer detalle del error
+          console.error('Error del servidor:', errorData);
+          throw new Error(errorData.message || res.statusText);
         }
         const data = await res.json();
         setLotes(data.data);
       } catch (error) {
-        console.error('Error al obtener lotes:', error);
-        setRespuesta("Ocurrio un error al optener lotes dl producto");
+        console.error('Error:', error);
+        setRespuesta("Ocurrio un error al optener lotes del producto");
         setTimeout(() => {
           setRespuesta(null);
         }, 2000);
@@ -60,8 +61,9 @@ export default function Lotes({ productoId, setRespuesta }: LotesProps) {
       try {
         const res = await fetch("http://127.0.0.1:8000/api/presentaciones/listar");
         if (!res.ok) {
-          throw new Error(res.statusText);
-          return
+          const errorData = await res.json(); // <-- leer detalle del error
+          console.error('Error del servidor:', errorData);
+          throw new Error(errorData.message || res.statusText);
         }
         const data = await res.json();
         setPresentaciones(data.data);

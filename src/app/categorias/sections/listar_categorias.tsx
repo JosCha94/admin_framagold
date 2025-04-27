@@ -23,14 +23,17 @@ export default function ListarCategorias({ setActiva, reload }: Props) {
         });
 
         if (!response.ok) {
-          throw new Error('Error al obtener los datos');
+          const errorData = await response.json(); // <-- leer detalle del error
+          console.error('Error del servidor:', errorData);
+          throw new Error(errorData.message || response.statusText);
         }
 
         const jsonData = await response.json();
         // console.log('Datos obtenidos:', jsonData.data);
         setData(jsonData.data);
       } catch (error) {
-        console.error('Error al obtener los datos:', error);
+        console.error('Error:', error);
+        alert('Hubo un error al listar los datos');
       }
     };
 

@@ -40,8 +40,9 @@ export default function Productos({ setBuscarProductos, buscarProductos, categor
         });
 
         if (!res.ok) {
-          throw new Error(`Error en la solicitud: ${res.statusText}`);
-          return
+          const errorData = await res.json(); // <-- leer detalle del error
+          console.error('Error del servidor:', errorData);
+          throw new Error(errorData.message || res.statusText);
         }
 
         const jsondata = await res.json();

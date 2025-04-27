@@ -47,8 +47,9 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
 
 
       if (!response.ok) {
-        throw new Error(response.statusText);
-        return
+        const errorData = await response.json(); // <-- leer detalle del error
+        console.error('Error del servidor:', errorData);
+        throw new Error(errorData.message || response.statusText);
       }
       const data = await response.json();
 
@@ -59,8 +60,8 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
         setRespuesta(null);
       }, 2000);
     } catch (error) {
-      console.error("Error al eliminar la categoría:", error);
-      setRespuesta("Error al eliminar la categoría");
+      console.error('Error:', error);
+      setRespuesta('Hubo un error al eliminar los datos');
       setTimeout(() => {
         setRespuesta(null);
       }, 2000);

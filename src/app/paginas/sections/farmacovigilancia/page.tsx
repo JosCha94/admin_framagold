@@ -4,34 +4,19 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@radix-ui/react-label";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { getPageData } from '@/lib/apis';
 
 export default function Farmacovigilancia() {
   const { loged } = useAuth();
   const [formData, setFormData] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | null }>({});
 
-
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await fetch('http://127.0.0.1:8000/api/show_page/farmacovigilancia', {
-          headers: {
-            'Content-Type': 'application/json',
-          }
-        });
-
-        if (!response.ok) {
-          throw new Error('Error al guardar los datos');
-        }
-        const data = await response.json();
-        // console.log('Datos guardados con éxito:', data[0].contenido);
-        if (Array.isArray(data) && data.length > 0 && data[0]?.contenido) {
-          setFormData(JSON.parse(data[0]?.contenido) || {});
-        } else {
-          setFormData({});
-        }
-        // setFormData(initialData)
+        const data = await getPageData('farmacovigilancia');
+        setFormData(data);
       } catch (error) {
-        console.error('Error al guardar los datos:', error);
+        console.error('Error al cargar la página:', error);
       }
     };
 
@@ -63,14 +48,16 @@ export default function Farmacovigilancia() {
       });
 
       if (!response.ok) {
-        throw new Error('Error al guardar los datos');
+        const errorData = await response.json(); // <-- leer detalle del error
+        console.error('Error del servidor:', errorData);
+        throw new Error(errorData.message || response.statusText);
       }
 
       const data = await response.json();
       console.log('Datos guardados con éxito:', data);
       alert('Datos guardados con éxito');
     } catch (error) {
-      console.error('Error al guardar los datos:', error);
+      console.error('Error:', error);
       alert('Hubo un error al guardar los datos');
     }
   };

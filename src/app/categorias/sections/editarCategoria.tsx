@@ -39,7 +39,9 @@ export default function EditarCategoria({ activa, setActiva, setReload, setRespu
         });
 
         if (!response.ok) {
-          throw new Error('Error al guardar los datos');
+          const errorData = await response.json(); // <-- leer detalle del error
+          console.error('Error del servidor:', errorData);
+          throw new Error(errorData.message || response.statusText);
         }
         const data = await response.json();
         setRespuesta(data.message);
@@ -52,8 +54,11 @@ export default function EditarCategoria({ activa, setActiva, setReload, setRespu
         }, 5000);
 
       } catch (error) {
-        console.error('Error al guardar los datos:', error);
-        setRespuesta(error instanceof Error ? error.message : "Error desconocido");
+        console.error('Error:', error);
+        setRespuesta('Hubo un error al guardar los datos');
+        setTimeout(() => {
+          setRespuesta(null);
+        }, 2000);
 
       }
     };

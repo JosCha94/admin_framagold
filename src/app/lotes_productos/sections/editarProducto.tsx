@@ -60,8 +60,9 @@ export default function EditarProducto({ productoId, productos, setRespuesta, se
         });
 
         if (!response.ok) {
-          throw new Error(response.statusText);
-          return
+          const errorData = await response.json(); // <-- leer detalle del error
+          console.error('Error del servidor:', errorData);
+          throw new Error(errorData.message || response.statusText);
         }
         const data = await response.json();
         setRespuesta(data.message);
@@ -71,8 +72,8 @@ export default function EditarProducto({ productoId, productos, setRespuesta, se
         }, 2000);
 
       } catch (error) {
-        console.error('Error al editar producto:', error);
-        setRespuesta("Ocurrio un error al editar el producto");
+        console.error('Error:', error);
+        setRespuesta('Hubo un error al guardar los datos');
         setTimeout(() => {
           setRespuesta(null);
         }, 2000);

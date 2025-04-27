@@ -16,33 +16,6 @@ interface CategoriasProps {
 }
 
 export default function Categorias({ setCategoriaId, setProductoId, categoriaId, setBuscarProductos, categorias }: CategoriasProps) {
-  // const [categorias, setCategorias] = useState<Categoria[]>([]);
-
-  // useEffect(() => {
-  //   const fetchCategorias = async () => {
-  //     try {
-  //       const res = await fetch("http://127.0.0.1:8000/api/categorias/listar");
-
-  //       if (!res.ok) {
-  //         throw new Error(res.statusText);
-  //         return
-  //       }
-
-  //       const data = await res.json();
-  //       setCategorias(data.data);
-  //     } catch (error) {
-  //       console.error('Error al listar categorias:', error);
-  //       setRespuesta("Error al asignar la categoría");
-  //       setTimeout(() => {
-  //         setRespuesta(null);
-  //       }, 2000);
-  //     }
-  //   };
-
-  //   fetchCategorias();
-  // }, []);
-
-
 
   return (
     <>

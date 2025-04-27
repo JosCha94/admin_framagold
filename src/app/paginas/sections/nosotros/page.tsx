@@ -67,14 +67,16 @@ export default function Nosotros() {
       });
 
       if (!response.ok) {
-        throw new Error('Error al guardar los datos');
+        const errorData = await response.json(); // <-- leer detalle del error
+        console.error('Error del servidor:', errorData);
+        throw new Error(errorData.message || response.statusText);
       }
 
       const data = await response.json();
       console.log('Datos guardados con éxito:', data);
       alert('Datos guardados con éxito');
     } catch (error) {
-      console.error('Error al guardar los datos:', error);
+      console.error('Error:', error);
       alert('Hubo un error al guardar los datos');
     }
   };
