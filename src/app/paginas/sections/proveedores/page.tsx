@@ -20,7 +20,10 @@ export default function Proveedores() {
         });
 
         if (!response.ok) {
-          throw new Error('Error al guardar los datos');
+          alert('Hubo un error al guardar los datos');
+          const errorData = await response.json(); // <-- leer detalle del error
+          console.error('Error del servidor:', errorData);
+          throw new Error(errorData.message || response.statusText);
         }
         const data = await response.json();
         // console.log('Datos guardados con éxito:', data[0].contenido);
@@ -31,7 +34,7 @@ export default function Proveedores() {
         }
         // setFormData(initialData)
       } catch (error) {
-        console.error('Error al guardar los datos:', error);
+        console.error('Error:', error);
       }
     };
 

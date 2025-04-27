@@ -47,6 +47,10 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
 
 
       if (!response.ok) {
+        setRespuesta('Hubo un error al eliminar los datos');
+        setTimeout(() => {
+          setRespuesta(null);
+        }, 2000);
         const errorData = await response.json(); // <-- leer detalle del error
         console.error('Error del servidor:', errorData);
         throw new Error(errorData.message || response.statusText);
@@ -61,10 +65,6 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
       }, 2000);
     } catch (error) {
       console.error('Error:', error);
-      setRespuesta('Hubo un error al eliminar los datos');
-      setTimeout(() => {
-        setRespuesta(null);
-      }, 2000);
     }
   };
 
@@ -84,8 +84,13 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
 
 
       if (!response.ok) {
-        throw new Error(response.statusText);
-        return
+        setRespuesta("Error al asignar la categoría");
+        setTimeout(() => {
+          setRespuesta(null);
+        }, 2000);
+        const errorData = await response.json(); // <-- leer detalle del error
+        console.error('Error del servidor:', errorData);
+        throw new Error(errorData.message || response.statusText);
       }
       const data = await response.json();
 
@@ -97,11 +102,7 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
         setRespuesta(null);
       }, 2000);
     } catch (error) {
-      console.error("Error al asignar la categoría:", error);
-      setRespuesta("Error al asignar la categoría");
-      setTimeout(() => {
-        setRespuesta(null);
-      }, 2000);
+      console.error("Error:", error);
     }
   };
 

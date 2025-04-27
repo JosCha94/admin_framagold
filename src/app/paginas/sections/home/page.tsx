@@ -50,6 +50,7 @@ export default function Home() {
       });
 
       if (!response.ok) {
+        alert('Hubo un error al guardar los datos');
         const errorData = await response.json(); // <-- leer detalle del error
         console.error('Error del servidor:', errorData);
         throw new Error(errorData.message || response.statusText);
@@ -60,7 +61,6 @@ export default function Home() {
       alert('Datos guardados con éxito');
     } catch (error) {
       console.error('Error:', error);
-      alert('Hubo un error al guardar los datos');
     }
   };
 

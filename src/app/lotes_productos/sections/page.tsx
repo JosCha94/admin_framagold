@@ -81,16 +81,18 @@ export default function PageLotesProductos() {
                 setRespuesta={setRespuesta}
               />
             )}
+
+            {respuesta && (
+              <div className="col-span-2 h-[20%] p-20">
+                <h2 className="pl-150">{respuesta}</h2>
+              </div>
+            )}
+
             {productoId != null && (
               <Lotes
                 productoId={productoId}
                 setRespuesta={setRespuesta}
               />
-            )}
-            {respuesta && (
-              <div className="col-span-2 h-[20%] p-20">
-                <h2 className="pl-150">{respuesta}</h2>
-              </div>
             )}
           </div>
           {editarProducto != false ? (

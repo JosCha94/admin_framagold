@@ -39,6 +39,10 @@ export default function EditarCategoria({ activa, setActiva, setReload, setRespu
         });
 
         if (!response.ok) {
+          setRespuesta('Hubo un error al guardar los datos');
+          setTimeout(() => {
+            setRespuesta(null);
+          }, 2000);
           const errorData = await response.json(); // <-- leer detalle del error
           console.error('Error del servidor:', errorData);
           throw new Error(errorData.message || response.statusText);
@@ -55,11 +59,6 @@ export default function EditarCategoria({ activa, setActiva, setReload, setRespu
 
       } catch (error) {
         console.error('Error:', error);
-        setRespuesta('Hubo un error al guardar los datos');
-        setTimeout(() => {
-          setRespuesta(null);
-        }, 2000);
-
       }
     };
     fetchData();
