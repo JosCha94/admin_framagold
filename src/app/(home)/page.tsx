@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
+import Login from "./sections/login";
 
 export const generateMetadata = (): Metadata => {
   const pageTitle = "Inicio - Farmagold";
@@ -15,6 +16,7 @@ export default function Page() {
     <section>
       <div className="w-screen h-screen bg-white">
 
+        <Login />
       </div>
     </section>
   );

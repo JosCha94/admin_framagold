@@ -3,10 +3,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Button } from "@/components/ui/button";
-
 import { useAuth } from "@/context/AuthContext";
 import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useState } from "react";
+import Swal from 'sweetalert2';
 
 interface Producto {
   id: number;
@@ -18,11 +18,10 @@ interface Producto {
 interface Props {
   productoId: number | null;
   productos: { id: number, nombre: string, descripcion: string, estado: number, categoria: number }[];
-  setRespuesta: React.Dispatch<React.SetStateAction<string | null>>;
   setReload?: React.Dispatch<React.SetStateAction<number>>;
 }
 
-export default function EditarProducto({ productoId, productos, setRespuesta, setReload }: Props) {
+export default function EditarProducto({ productoId, productos, setReload }: Props) {
   const { loged } = useAuth();
   const [producto, setProducto] = useState<{ id: number; nombre: string; descripcion: string; estado: number }>({ id: 0, nombre: '', descripcion: '', estado: 0 });
 
@@ -60,24 +59,15 @@ export default function EditarProducto({ productoId, productos, setRespuesta, se
         });
 
         if (!response.ok) {
-          setRespuesta('Hubo un error al guardar los datos');
-          setTimeout(() => {
-            setRespuesta(null);
-          }, 2000);
           const errorData = await response.json(); // <-- leer detalle del error
-          console.error('Error del servidor:', errorData);
           throw new Error(errorData.message || response.statusText);
-
         }
         const data = await response.json();
-        setRespuesta(data.message);
         setReload?.((prev) => prev + 1);
-        setTimeout(() => {
-          setRespuesta(null);
-        }, 2000);
-
+        Swal.fire('Exito', data.message, 'success');
       } catch (error) {
         console.error('Error:', error);
+        Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
       }
     };
     fetchData();

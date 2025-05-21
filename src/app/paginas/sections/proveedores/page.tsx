@@ -4,37 +4,22 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import ListaProveedores from "./lista-proveedores";
 import { useAuth } from "@/context/AuthContext";
+import { getPageData } from "@/lib/apis";
+import Swal from 'sweetalert2';
 
 export default function Proveedores() {
   const { loged } = useAuth();
   const [formData, setFormData] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | null }>({});
-
+  const [dataOriginal, setDataOriginal] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | null }>({});
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await fetch('http://127.0.0.1:8000/api/show_page/proveedores', {
-          headers: {
-            'Content-Type': 'application/json',
-          }
-        });
-
-        if (!response.ok) {
-          alert('Hubo un error al guardar los datos');
-          const errorData = await response.json(); // <-- leer detalle del error
-          console.error('Error del servidor:', errorData);
-          throw new Error(errorData.message || response.statusText);
-        }
-        const data = await response.json();
-        // console.log('Datos guardados con éxito:', data[0].contenido);
-        if (Array.isArray(data) && data.length > 0 && data[0]?.contenido) {
-          setFormData(JSON.parse(data[0]?.contenido) || {});
-        } else {
-          setFormData({});
-        }
-        // setFormData(initialData)
+        const data = await getPageData('proveedores');
+        setFormData(data);
+        setDataOriginal(data);
       } catch (error) {
-        console.error('Error:', error);
+        console.error('Error al cargar la página:', error);
       }
     };
 
@@ -53,7 +38,7 @@ export default function Proveedores() {
 
   const handleGuardar = async () => {
     try {
-      const response = await fetch('http://127.0.0.1:8000/api/register_page', {
+      const response = await fetch('http://127.0.0.1:8000/api/pages/register', {
         method: 'POST', // Cambia a 'PUT' o 'PATCH' si estás actualizando datos
         headers: {
           'Content-Type': 'application/json',
@@ -61,20 +46,22 @@ export default function Proveedores() {
         },
         body: JSON.stringify({
           page: "proveedores",
-          content: formData
+          content: formData,
+          content_o: dataOriginal
         })
       });
 
       if (!response.ok) {
-        throw new Error('Error al guardar los datos');
+        const errorData = await response.json(); // <-- leer detalle del error
+        throw new Error(errorData.message || response.statusText);
       }
 
       const data = await response.json();
       console.log('Datos guardados con éxito:', data);
-      alert('Datos guardados con éxito');
+      Swal.fire('Exito', 'Datos guardados con éxito', 'success');
     } catch (error) {
       console.error('Error al guardar los datos:', error);
-      alert('Hubo un error al guardar los datos');
+      Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
     }
   };
 

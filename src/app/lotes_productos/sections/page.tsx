@@ -5,7 +5,8 @@ import Lotes from "./lotes";
 import Productos from "./productos";
 import EditarProducto from "./editarProducto";
 import BorrarAgregarCategorias from "./borrarAgregarCategorias";
-
+import CrearProducto from "./crearProducto";
+import Swal from 'sweetalert2';
 
 
 export default function PageLotesProductos() {
@@ -16,8 +17,9 @@ export default function PageLotesProductos() {
   const [buscarProductos, setBuscarProductos] = useState("");
   const [categorias, setCategorias] = useState<{ id: number; nombre: string; }[]>([]);
   const [editarProducto, setEditarProducto] = useState(false)
+  const [crearProducto, setCrearProducto] = useState(false)
+  const [verLotes, setVerLotes] = useState(false);
   const [reload, setReload] = useState(0);
-  const [respuesta, setRespuesta] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -42,10 +44,12 @@ export default function PageLotesProductos() {
         })));
       } catch (error) {
         console.error('Error:', error);
-        setRespuesta("Error al listar las categoría");
-        setTimeout(() => {
-          setRespuesta(null);
-        }, 2000);
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Hubo un error al listar las categorias',
+          confirmButtonText: 'Aceptar',
+        });
       }
     };
 
@@ -57,7 +61,7 @@ export default function PageLotesProductos() {
     <>
       <section className="container py-30 min-h-screen max-h-auto">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-5 ">
-          <div className={`${editarProducto != false ? "col-span-3" : "col-span-5"}`}>
+          <div className={`${editarProducto != false ? "col-span-3" : crearProducto != false ? "col-span-3" : "col-span-5"}`}>
             <Categorias
               setCategoriaId={setCategoriaId}
               setProductoId={setProductoId}
@@ -78,20 +82,17 @@ export default function PageLotesProductos() {
                 setEditarProducto={setEditarProducto}
                 editarProducto={editarProducto}
                 reload={reload}
-                setRespuesta={setRespuesta}
+                verLotes={verLotes}
+                setVerLotes={setVerLotes}
+                crearProducto={crearProducto}
+                setCrearProducto={setCrearProducto}
               />
             )}
 
-            {respuesta && (
-              <div className="col-span-2 h-[20%] p-20">
-                <h2 className="pl-150">{respuesta}</h2>
-              </div>
-            )}
 
-            {productoId != null && (
+            {verLotes == true && productoId != null && (
               <Lotes
                 productoId={productoId}
-                setRespuesta={setRespuesta}
               />
             )}
           </div>
@@ -100,13 +101,20 @@ export default function PageLotesProductos() {
               <EditarProducto
                 productoId={productoId}
                 productos={productos}
-                setRespuesta={setRespuesta}
                 setReload={setReload} />
               <BorrarAgregarCategorias
                 categorias={categorias}
                 productoId={productoId}
                 productos={productos}
-                setRespuesta={setRespuesta} />
+                setReload={setReload} />
+            </div>
+          ) : ('')}
+          {crearProducto != false ? (
+            <div className="col-span-2">
+              <CrearProducto
+                setReload={setReload}
+                categorias={categorias}
+              />
             </div>
           ) : ('')}
         </div>

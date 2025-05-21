@@ -10,15 +10,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import Swal from 'sweetalert2';
 
 interface Props {
   categorias: { id: number; nombre: string }[];
   productoId: number | null;
   productos: { id: number, nombre: string, descripcion: string, estado: number, categoria: number }[];
-  setRespuesta: React.Dispatch<React.SetStateAction<string | null>>;
+  setReload?: React.Dispatch<React.SetStateAction<number>>;
 }
 
-export default function BorrarAgregarCategorias({ categorias, productoId, productos, setRespuesta }: Props) {
+export default function BorrarAgregarCategorias({ categorias, productoId, productos, setReload }: Props) {
   const [cat, setCat] = useState<{ id_Categoria: number }[]>([]);
   const [selectCategoria, setSelectCategoria] = useState('');
   const { loged } = useAuth();
@@ -47,25 +48,29 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
 
 
       if (!response.ok) {
-        setRespuesta('Hubo un error al eliminar los datos');
-        setTimeout(() => {
-          setRespuesta(null);
-        }, 2000);
         const errorData = await response.json(); // <-- leer detalle del error
-        console.error('Error del servidor:', errorData);
         throw new Error(errorData.message || response.statusText);
       }
       const data = await response.json();
 
       // Actualiza el estado después de eliminar
       setCat((prevData) => prevData.filter((item) => item.id_Categoria !== id_Categoria));
-      setRespuesta(data.message);
-      setTimeout(() => {
-        setRespuesta(null);
-      }, 2000);
+      setReload?.((prev) => prev + 1);
+      Swal.fire({
+        icon: 'success',
+        title: 'Éxito',
+        text: data.message,
+        confirmButtonText: 'Aceptar',
+      });
     } catch (error) {
       console.error('Error:', error);
-    }
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: 'Hubo un error al eliminar la categoría',
+        confirmButtonText: 'Aceptar',
+      });
+    };
   };
 
   const handleAgregar = async (id_Categoria: number, id_Producto: number) => {
@@ -84,12 +89,7 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
 
 
       if (!response.ok) {
-        setRespuesta("Error al asignar la categoría");
-        setTimeout(() => {
-          setRespuesta(null);
-        }, 2000);
         const errorData = await response.json(); // <-- leer detalle del error
-        console.error('Error del servidor:', errorData);
         throw new Error(errorData.message || response.statusText);
       }
       const data = await response.json();
@@ -97,12 +97,21 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
       // Actualiza el estado después de agregar
       setCat((prevData) => [...prevData, { id_Categoria }]);
       setSelectCategoria('');
-      setRespuesta(data.message);
-      setTimeout(() => {
-        setRespuesta(null);
-      }, 2000);
+      setReload?.((prev) => prev + 1);
+      Swal.fire({
+        icon: 'success',
+        title: 'Éxito',
+        text: data.message,
+        confirmButtonText: 'Aceptar',
+      });
     } catch (error) {
       console.error("Error:", error);
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: 'Hubo un error al agregar la categoría',
+        confirmButtonText: 'Aceptar',
+      });
     }
   };
 

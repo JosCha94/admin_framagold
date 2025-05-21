@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import Swal from 'sweetalert2';
 interface Props {
   setActiva: React.Dispatch<React.SetStateAction<{ id: number; nombre: string; estado: number; }>>;
   reload?: number;
@@ -23,9 +24,7 @@ export default function ListarPresentaciones({ setActiva, reload }: Props) {
         });
 
         if (!response.ok) {
-          alert('Hubo un error al listar los datos');
           const errorData = await response.json(); // <-- leer detalle del error
-          console.error('Error del servidor:', errorData);
           throw new Error(errorData.message || response.statusText);
         }
 
@@ -34,6 +33,7 @@ export default function ListarPresentaciones({ setActiva, reload }: Props) {
         setData(jsonData.data);
       } catch (error) {
         console.error('Error:', error);
+        Swal.fire('Error', 'Hubo un error al cargar los datos', 'error');
       }
     };
 

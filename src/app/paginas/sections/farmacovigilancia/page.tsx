@@ -9,12 +9,14 @@ import { getPageData } from '@/lib/apis';
 export default function Farmacovigilancia() {
   const { loged } = useAuth();
   const [formData, setFormData] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | null }>({});
+  const [dataOriginal, setDataOriginal] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | null }>({});
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const data = await getPageData('farmacovigilancia');
         setFormData(data);
+        setDataOriginal(data);
       } catch (error) {
         console.error('Error al cargar la página:', error);
       }
@@ -35,7 +37,7 @@ export default function Farmacovigilancia() {
 
   const handleGuardar = async () => {
     try {
-      const response = await fetch('http://127.0.0.1:8000/api/register_page', {
+      const response = await fetch('http://127.0.0.1:8000/api/pages/register', {
         method: 'POST', // Cambia a 'PUT' o 'PATCH' si estás actualizando datos
         headers: {
           'Content-Type': 'application/json',
@@ -43,7 +45,8 @@ export default function Farmacovigilancia() {
         },
         body: JSON.stringify({
           page: "farmacovigilancia",
-          content: formData
+          content: formData,
+          content_o: dataOriginal
         })
       });
 

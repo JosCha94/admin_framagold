@@ -7,16 +7,19 @@ import ImagesBanner from "./home-banner";
 import HomeServicios from "./home-servicios";
 import { useAuth } from "@/context/AuthContext";
 import { getPageData } from '@/lib/apis';
+import Swal from 'sweetalert2';
 
 export default function Home() {
   const { loged } = useAuth();
   const [formData, setFormData] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | null }>({});
+  const [dataOriginal, setDataOriginal] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | null }>({});
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const data = await getPageData('home');
         setFormData(data);
+        setDataOriginal(data);
       } catch (error) {
         console.error('Error al cargar la página:', error);
       }
@@ -37,7 +40,7 @@ export default function Home() {
 
   const handleGuardar = async () => {
     try {
-      const response = await fetch('http://127.0.0.1:8000/api/register_page', {
+      const response = await fetch('http://127.0.0.1:8000/api/pages/register', {
         method: 'POST', // Cambia a 'PUT' o 'PATCH' si estás actualizando datos
         headers: {
           'Content-Type': 'application/json',
@@ -45,22 +48,22 @@ export default function Home() {
         },
         body: JSON.stringify({
           page: "home",
-          content: formData
+          content: formData,
+          content_o: dataOriginal
         })
       });
 
       if (!response.ok) {
-        alert('Hubo un error al guardar los datos');
         const errorData = await response.json(); // <-- leer detalle del error
-        console.error('Error del servidor:', errorData);
         throw new Error(errorData.message || response.statusText);
       }
 
       const data = await response.json();
       console.log('Datos guardados con éxito:', data);
-      alert('Datos guardados con éxito');
+      Swal.fire('Exito', 'Datos guardados con éxito', 'success');
     } catch (error) {
       console.error('Error:', error);
+      Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
     }
   };
 

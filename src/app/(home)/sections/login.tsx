@@ -1,19 +1,22 @@
-import React, { useState } from "react";
+'use client'
+
+import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import Swal from 'sweetalert2';
 
 
 
 export default function Login() {
   const { loged, setLoged } = useAuth();
-  const [email, setEmail] = useState("joses2@example.com");
+  const [email, setEmail] = useState("joses@example.com");
   const [password, setPassword] = useState("12345678");
-  const [error, setError] = useState<string | null>(null);
+
 
   const handleLogin = async () => {
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/login_client", {
+      const res = await fetch("http://127.0.0.1:8000/api/user/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -22,15 +25,16 @@ export default function Login() {
       });
 
       if (!res.ok) {
-        throw new Error(`Error en la solicitud: ${res.statusText}`);
+        const errorData = await res.json(); // <-- leer detalle del error
+        throw new Error(errorData.message || res.statusText);
       }
 
       const data = await res.json();
       setLoged({ user: data.user, token: data.token });
-      console.log("Inicio de sesión exitoso:", data);
+      Swal.fire('Exito', 'Login exitoso', 'success');
     } catch (err) {
-      setError((err as Error).message);
       console.error("Error al iniciar sesión:", err);
+      Swal.fire('Error', 'Hubo un error al hacer login, verifica tu email y contraseña', 'error');
     }
   };
 
@@ -52,7 +56,7 @@ export default function Login() {
     if (confirmLogout) {
       try {
 
-        const res = await fetch("http://127.0.0.1:8000/api/logout_user", {
+        const res = await fetch("http://127.0.0.1:8000/api/user/logout", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -68,7 +72,7 @@ export default function Login() {
         console.log(data);
         setLoged(null);
       } catch (err) {
-        setError((err as Error).message);
+        Swal.fire('Error', 'Hubo un error al cerrar sesión', 'error');
         console.error("Error al iniciar sesión:", err);
       }
     }
@@ -78,10 +82,8 @@ export default function Login() {
     <>
       {loged == null ? (
         <section className="pt-120 w-screen h-screen flex items-center justify-center">
-          <h1 className="hidden">Pedidos</h1>
           <div className="mx-auto w-300 flex flex-col gap-15">
-            <h2 className="text-30 text-center">Inicia sesión para continuar</h2>
-            {error && <p className="text-red-500">{error}</p>}
+            <h1 className="text-30 text-center">Inicia sesión para continuar</h1>
             <Input
               type="email"
               placeholder="Email"

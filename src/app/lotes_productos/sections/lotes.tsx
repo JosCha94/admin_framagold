@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import Swal from 'sweetalert2';
 
 interface Lote {
   id: number;
@@ -19,10 +20,9 @@ interface Presentacion {
 
 interface LotesProps {
   productoId: number;
-  setRespuesta: React.Dispatch<React.SetStateAction<string | null>>;
 }
 
-export default function Lotes({ productoId, setRespuesta }: LotesProps) {
+export default function Lotes({ productoId }: LotesProps) {
 
   const [lotes, setLotes] = useState<Lote[]>([]);
   const [buscarLotes, setBuscarLotes] = useState("");
@@ -38,17 +38,18 @@ export default function Lotes({ productoId, setRespuesta }: LotesProps) {
         const res = await fetch(`http://localhost:8000/api/lotes/${productoId}`);
         if (!res.ok) {
           const errorData = await res.json(); // <-- leer detalle del error
-          console.error('Error del servidor:', errorData);
           throw new Error(errorData.message || res.statusText);
         }
         const data = await res.json();
         setLotes(data.data);
       } catch (error) {
         console.error('Error:', error);
-        setRespuesta("Ocurrio un error al optener lotes del producto");
-        setTimeout(() => {
-          setRespuesta(null);
-        }, 2000);
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Hubo un error al listar los lotes',
+          confirmButtonText: 'Aceptar',
+        });
       }
     };
     if (productoId) {
@@ -69,10 +70,12 @@ export default function Lotes({ productoId, setRespuesta }: LotesProps) {
         setPresentaciones(data.data);
       } catch (error) {
         console.error('Error:', error);
-        setRespuesta("Ocurrio un error al listar presentaciones");
-        setTimeout(() => {
-          setRespuesta(null);
-        }, 2000);
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Hubo un error al listar las presentaciones',
+          confirmButtonText: 'Aceptar',
+        });
       }
     };
     fetchPresentaciones();
@@ -83,7 +86,7 @@ export default function Lotes({ productoId, setRespuesta }: LotesProps) {
       if (criterioBusqueda === "descripcion") {
         return lote.descripcion.toLowerCase().includes(buscarLotes.toLowerCase());
       } else if (criterioBusqueda === "lote") {
-        return lote.lote.toLowerCase().includes(buscarLotes.toLowerCase());
+        return lote.lote?.toLowerCase().includes(buscarLotes.toLowerCase());
       }
       return true;
     })

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import Swal from 'sweetalert2';
 
 interface Producto {
   id: number;
@@ -22,10 +23,13 @@ interface ProductosProps {
   setEditarProducto: React.Dispatch<React.SetStateAction<boolean>>;
   editarProducto?: boolean;
   reload?: number;
-  setRespuesta: React.Dispatch<React.SetStateAction<string | null>>;
+  verLotes: boolean;
+  setVerLotes: React.Dispatch<React.SetStateAction<boolean>>;
+  crearProducto: boolean;
+  setCrearProducto: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-export default function Productos({ setBuscarProductos, buscarProductos, categoriaId, setProductoId, productoId, setProductos, productos, setEditarProducto, editarProducto, reload, setRespuesta }: ProductosProps) {
+export default function Productos({ setBuscarProductos, buscarProductos, categoriaId, setProductoId, productoId, setProductos, productos, setEditarProducto, editarProducto, reload, verLotes, setVerLotes, crearProducto, setCrearProducto }: ProductosProps) {
 
   const [productosFiltrados, setProductosFiltrados] = useState<Producto[]>([]);
 
@@ -41,7 +45,6 @@ export default function Productos({ setBuscarProductos, buscarProductos, categor
 
         if (!res.ok) {
           const errorData = await res.json(); // <-- leer detalle del error
-          console.error('Error del servidor:', errorData);
           throw new Error(errorData.message || res.statusText);
         }
 
@@ -49,10 +52,12 @@ export default function Productos({ setBuscarProductos, buscarProductos, categor
         setProductos(jsondata.data);
       } catch (error) {
         console.error('Error:', error);
-        setRespuesta("Ocurrio un error al listar los producto");
-        setTimeout(() => {
-          setRespuesta(null);
-        }, 2000);
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Hubo un error al listar los productos',
+          confirmButtonText: 'Aceptar',
+        });
       }
     };
     obtenerProductos();
@@ -119,11 +124,12 @@ export default function Productos({ setBuscarProductos, buscarProductos, categor
       <div className='flex mt-40'>
         {categoriaId ? (
           <Button
+            onClick={() => setCrearProducto(!crearProducto)}
             className='w-[50%]'
             variant="boton"
             size="boton"
             type="submit">
-            Crear producto
+            {crearProducto == true ? 'Ocultar ' : ''}Crear producto
           </Button>
         ) : ('')}
         {productoId ? (
@@ -137,11 +143,12 @@ export default function Productos({ setBuscarProductos, buscarProductos, categor
               {editarProducto == true ? 'Ocultar ' : ''}Editar producto
             </Button>
             <Button
+              onClick={() => setVerLotes(!verLotes)}
               className='w-[50%]'
               variant="boton"
               size="boton"
               type="submit">
-              Ver Lotes
+              {verLotes == true ? 'Ocultar ' : ''}Ver Lotes
             </Button>
           </>
         ) : ('')}

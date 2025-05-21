@@ -13,14 +13,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import Swal from 'sweetalert2';
 
 interface Props {
   setReload?: React.Dispatch<React.SetStateAction<number>>;
-  categoria: { id: number; nombre: string; }[];
-  setRespuesta: React.Dispatch<React.SetStateAction<string | null>>;
+  categorias: { id: number; nombre: string }[];
 }
 
-export default function CrearProducto({ setReload, categoria, setRespuesta }: Props) {
+export default function CrearProducto({ setReload, categorias }: Props) {
   const { loged } = useAuth();
   const [item, setItem] = useState<{ nombre: string; descripcion: string; categoria: number }>({
     nombre: '',
@@ -55,24 +55,16 @@ export default function CrearProducto({ setReload, categoria, setRespuesta }: Pr
 
         const data = await response.json();
         if (!response.ok) {
-          // console.log(data.errors.nombre[0]);
-          throw new Error(data.message || 'Error al guardar los datos');
-          // throw new Error(data.message);
-          return
+          const errorData = await response.json(); // <-- leer detalle del error
+          throw new Error(errorData.message || response.statusText);
         }
 
-        setRespuesta(data.message);
         setReload?.((prev) => prev + 1);
-        setTimeout(() => {
-          setRespuesta(null);
-        }, 2000);
+        Swal.fire('Éxito', data.message, 'success');
 
       } catch (error) {
-        // console.error('Error al guardar los datos:', error);
-        setRespuesta(error instanceof Error ? error.message : "Error desconocido");
-        setTimeout(() => {
-          setRespuesta(null);
-        }, 2000);
+        console.error('Error al guardar los datos:', error);
+        Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
       }
     };
     fetchData();
@@ -108,7 +100,7 @@ export default function CrearProducto({ setReload, categoria, setRespuesta }: Pr
           <SelectContent>
             <SelectGroup className='bg-white'>
               <SelectLabel >Categorias</SelectLabel>
-              {categoria.map((cat) => (
+              {categorias.map((cat) => (
                 <SelectItem key={cat.id} value={String(cat.id)}>
                   {cat.nombre}
                 </SelectItem>

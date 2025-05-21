@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useState } from 'react';
 import { useAuth } from "@/context/AuthContext";
+import Swal from 'sweetalert2';
 
 interface Props {
   setReload?: React.Dispatch<React.SetStateAction<number>>;
@@ -38,7 +39,6 @@ export default function CrearPresentacion({ setReload, setRespuesta }: Props) {
             setRespuesta(null);
           }, 2000);
           const errorData = await response.json(); // <-- leer detalle del error
-          console.error('Error del servidor:', errorData);
           throw new Error(errorData.message || response.statusText);
         }
 
@@ -51,6 +51,7 @@ export default function CrearPresentacion({ setReload, setRespuesta }: Props) {
 
       } catch (error) {
         console.error('Error:', error);
+        Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
       }
     };
     fetchData();

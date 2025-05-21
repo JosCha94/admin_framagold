@@ -1,6 +1,6 @@
 export async function getPageData(page: string) {
   try {
-    const res = await fetch(`http://127.0.0.1:8000/api/show_page/${page}`, {
+    const res = await fetch(`http://127.0.0.1:8000/api/pages/show/${page}`, {
       cache: "no-store", // Evita cache en dev
       headers: {
         "Content-Type": "application/json",

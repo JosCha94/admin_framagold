@@ -23,10 +23,7 @@ interface AuthContextProps {
 const AuthContext = createContext<AuthContextProps | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [loged, setLoged] = useState<User | null>({
-    user: "User",
-    token: "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vMTI3LjAuMC4xOjgwMDAvYXBpL2xvZ2luX3VzZXIiLCJpYXQiOjE3NDU3MjYzMjMsImV4cCI6MTc0NTcyOTkyMywibmJmIjoxNzQ1NzI2MzIzLCJqdGkiOiJTMDRUS2dzVGd5UnIxRDE2Iiwic3ViIjoiMSIsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.hLEqkwxd4aJAEF1M_5EW0Hw0LQniQXZg7J-7GNax-18",
-  });
+  const [loged, setLoged] = useState<User | null>(null);
   const [pedido, setPedido] = useState<Pedido[]>([]);
   // () => {
   //   // Intentar recuperar del sessionStorage
