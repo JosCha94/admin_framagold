@@ -12,6 +12,7 @@ export const generateMetadata = (): Metadata => {
   };
 };
 export default function Page() {
+
   return (
     <section>
       <div className="w-screen h-screen bg-white">

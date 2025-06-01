@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
-import { useAuth } from "@/context/AuthContext";
 import {
   Select,
   SelectContent,
@@ -22,7 +21,7 @@ interface Props {
 export default function BorrarAgregarCategorias({ categorias, productoId, productos, setReload }: Props) {
   const [cat, setCat] = useState<{ id_Categoria: number }[]>([]);
   const [selectCategoria, setSelectCategoria] = useState('');
-  const { loged } = useAuth();
+
 
   useEffect(() => {
     const categoriasProducto = productos
@@ -34,11 +33,11 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
 
   const handleEliminar = async (id_Categoria: number, id_Producto: number) => {
     try {
-      const response = await fetch("http://127.0.0.1:8000/api/categoriasProductos/delete", {
+      const response = await fetch("http://localhost:8000/api/categoriasProductos/delete", {
         method: "DELETE",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          'Authorization': `Bearer ${loged?.token}`,
         },
         body: JSON.stringify({
           categoria: id_Categoria,
@@ -75,11 +74,11 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
 
   const handleAgregar = async (id_Categoria: number, id_Producto: number) => {
     try {
-      const response = await fetch("http://127.0.0.1:8000/api/categoriasProductos/asignar", {
+      const response = await fetch("http://localhost:8000/api/categoriasProductos/asignar", {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          'Authorization': `Bearer ${loged?.token}`,
         },
         body: JSON.stringify({
           categoria: id_Categoria,

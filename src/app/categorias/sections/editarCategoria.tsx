@@ -2,7 +2,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/context/AuthContext";
 
 interface Props {
   activa: { id: number; nombre: string; estado: number };
@@ -12,7 +11,6 @@ interface Props {
 }
 
 export default function EditarCategoria({ activa, setActiva, setReload, setRespuesta }: Props) {
-  const { loged } = useAuth();
 
   interface Categoria {
     id: number;
@@ -25,11 +23,11 @@ export default function EditarCategoria({ activa, setActiva, setReload, setRespu
     const fetchData = async () => {
       try {
 
-        const response = await fetch('http://127.0.0.1:8000/api/categorias/editar', {
+        const response = await fetch('http://localhost:8000/api/categorias/editar', {
           method: 'PUT',
+          credentials: 'include',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${loged?.token}`
           },
           body: JSON.stringify({
             id: id,

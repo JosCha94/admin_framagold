@@ -2,7 +2,6 @@
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useState } from 'react';
-import { useAuth } from "@/context/AuthContext";
 import Swal from 'sweetalert2';
 
 interface Props {
@@ -11,7 +10,6 @@ interface Props {
 }
 
 export default function CrearPresentacion({ setReload, setRespuesta }: Props) {
-  const { loged } = useAuth();
   const [presentacion, setPresentacion] = useState<string | null>(null);
   interface Presentacion {
     presentacion: string;
@@ -22,11 +20,10 @@ export default function CrearPresentacion({ setReload, setRespuesta }: Props) {
     const fetchData = async () => {
       try {
 
-        const response = await fetch('http://127.0.0.1:8000/api/presentaciones/crear', {
+        const response = await fetch('http://localhost:8000/api/presentaciones/crear', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${loged?.token}`
           },
           body: JSON.stringify({
             presentacion: presentacion,

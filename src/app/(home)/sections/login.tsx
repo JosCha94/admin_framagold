@@ -16,8 +16,9 @@ export default function Login() {
 
   const handleLogin = async () => {
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/user/login", {
+      const res = await fetch("http://localhost:8000/api/user/login", {
         method: "POST",
+        credentials: 'include',
         headers: {
           "Content-Type": "application/json",
         },
@@ -30,7 +31,10 @@ export default function Login() {
       }
 
       const data = await res.json();
-      setLoged({ user: data.user, token: data.token });
+      setLoged({
+        user: data.user.name,
+        email: data.user.email
+      });
       Swal.fire('Exito', 'Login exitoso', 'success');
     } catch (err) {
       console.error("Error al iniciar sesión:", err);
@@ -56,11 +60,11 @@ export default function Login() {
     if (confirmLogout) {
       try {
 
-        const res = await fetch("http://127.0.0.1:8000/api/user/logout", {
+        const res = await fetch("http://localhost:8000/api/user/logout", {
           method: "POST",
+          credentials: "include",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${loged?.token}`,
           },
         });
 

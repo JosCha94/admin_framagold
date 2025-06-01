@@ -3,7 +3,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/context/AuthContext";
 import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useState } from "react";
 import Swal from 'sweetalert2';
@@ -22,7 +21,6 @@ interface Props {
 }
 
 export default function EditarProducto({ productoId, productos, setReload }: Props) {
-  const { loged } = useAuth();
   const [producto, setProducto] = useState<{ id: number; nombre: string; descripcion: string; estado: number }>({ id: 0, nombre: '', descripcion: '', estado: 0 });
 
   useEffect(() => {
@@ -42,11 +40,11 @@ export default function EditarProducto({ productoId, productos, setReload }: Pro
     const fetchData = async () => {
       try {
 
-        const response = await fetch('http://127.0.0.1:8000/api/productos/editar', {
+        const response = await fetch('http://localhost:8000/api/productos/editar', {
           method: 'PUT',
+          credentials: "include",
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${loged?.token}`
           },
           body: JSON.stringify({
 

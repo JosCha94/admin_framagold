@@ -7,12 +7,10 @@ import { Button } from '@/components/ui/button';
 import NosotrosValores from "./nosotros-valores";
 import NosotrosHistoria from "./nosotros-historia";
 import NosotrosCertificados from "./nosotros-certificados";
-import { useAuth } from "@/context/AuthContext";
 import { getPageData } from "@/lib/apis";
 import Swal from 'sweetalert2';
 
 export default function Nosotros() {
-  const { loged } = useAuth();
   const [dataOriginal, setDataOriginal] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | null }>({});
   const [formData, setFormData] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | null }>({});
 
@@ -43,11 +41,10 @@ export default function Nosotros() {
 
   const handleGuardar = async () => {
     try {
-      const response = await fetch('http://127.0.0.1:8000/api/pages/register', {
+      const response = await fetch('http://localhost:8000/api/pages/register', {
         method: 'POST', // Cambia a 'PUT' o 'PATCH' si estás actualizando datos
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${loged?.token}`
         },
         body: JSON.stringify({
           page: "nosotros",

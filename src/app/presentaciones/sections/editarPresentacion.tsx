@@ -2,7 +2,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/context/AuthContext";
 import Swal from 'sweetalert2';
 
 interface Props {
@@ -13,7 +12,6 @@ interface Props {
 }
 
 export default function EditarPresentacion({ activa, setActiva, setReload, setRespuesta }: Props) {
-  const { loged } = useAuth();
 
   interface Presentacion {
     id: number;
@@ -26,11 +24,11 @@ export default function EditarPresentacion({ activa, setActiva, setReload, setRe
     const fetchData = async () => {
       try {
 
-        const response = await fetch('http://127.0.0.1:8000/api/presentaciones/editar', {
+        const response = await fetch('http://localhost:8000/api/presentaciones/editar', {
           method: 'PUT',
+          credentials: 'include',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${loged?.token}`
           },
           body: JSON.stringify({
             id: id,

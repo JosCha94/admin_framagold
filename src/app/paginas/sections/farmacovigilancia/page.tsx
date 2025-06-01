@@ -3,11 +3,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@radix-ui/react-label";
 import { useEffect, useState } from "react";
-import { useAuth } from "@/context/AuthContext";
 import { getPageData } from '@/lib/apis';
 
 export default function Farmacovigilancia() {
-  const { loged } = useAuth();
   const [formData, setFormData] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | null }>({});
   const [dataOriginal, setDataOriginal] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | null }>({});
 
@@ -37,11 +35,11 @@ export default function Farmacovigilancia() {
 
   const handleGuardar = async () => {
     try {
-      const response = await fetch('http://127.0.0.1:8000/api/pages/register', {
+      const response = await fetch('http://localhost:8000/api/pages/register', {
         method: 'POST', // Cambia a 'PUT' o 'PATCH' si estás actualizando datos
+        credentials: "include",
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${loged?.token}`
         },
         body: JSON.stringify({
           page: "farmacovigilancia",
