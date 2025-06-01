@@ -4,7 +4,6 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 interface User {
   user: string;
   email: string;
-  // token: string;
 }
 
 interface Pedido {
