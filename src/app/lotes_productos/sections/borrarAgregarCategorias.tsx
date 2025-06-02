@@ -108,7 +108,7 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
       Swal.fire({
         icon: 'error',
         title: 'Error',
-        text: 'Hubo un error al agregar la categoría',
+        text: error instanceof Error ? error.message : 'Hubo un error al agregar la categoría',
         confirmButtonText: 'Aceptar',
       });
     }

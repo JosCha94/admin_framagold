@@ -53,13 +53,16 @@ export default function CrearProducto({ setReload, categorias }: Props) {
 
         const data = await response.json();
         if (!response.ok) {
-          const errorData = await response.json(); // <-- leer detalle del error
-          throw new Error(errorData.message || response.statusText);
+          throw new Error(data.message || response.statusText);
         }
-
+        console.log('Datos guardados:', data);
         setReload?.((prev) => prev + 1);
-        Swal.fire('Éxito', data.message, 'success');
 
+        if (data.status == 1) {
+          Swal.fire('Éxito', data.message, 'success');
+        } else {
+          Swal.fire('Error', data.message, 'error');
+        }
       } catch (error) {
         console.error('Error al guardar los datos:', error);
         Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');

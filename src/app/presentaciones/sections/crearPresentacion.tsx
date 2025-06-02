@@ -9,7 +9,7 @@ interface Props {
   setRespuesta: React.Dispatch<React.SetStateAction<string | null>>;
 }
 
-export default function CrearPresentacion({ setReload, setRespuesta }: Props) {
+export default function CrearPresentacion({ setReload }: Props) {
   const [presentacion, setPresentacion] = useState<string | null>(null);
   interface Presentacion {
     presentacion: string;
@@ -22,6 +22,7 @@ export default function CrearPresentacion({ setReload, setRespuesta }: Props) {
 
         const response = await fetch('http://localhost:8000/api/presentaciones/crear', {
           method: 'POST',
+          credentials: 'include',
           headers: {
             'Content-Type': 'application/json',
           },
@@ -31,21 +32,19 @@ export default function CrearPresentacion({ setReload, setRespuesta }: Props) {
         });
 
         if (!response.ok) {
-          setRespuesta('Hubo un error al guardar los datos');
-          setTimeout(() => {
-            setRespuesta(null);
-          }, 2000);
           const errorData = await response.json(); // <-- leer detalle del error
           throw new Error(errorData.message || response.statusText);
         }
 
         const data = await response.json();
-        setRespuesta(data.message);
+        Swal.fire({
+          icon: 'success',
+          title: 'Éxito',
+          text: data.message,
+          timer: 3000,
+          showConfirmButton: false,
+        });
         setReload?.((prev) => prev + 1);
-        setTimeout(() => {
-          setRespuesta(null);
-        }, 2000);
-
       } catch (error) {
         console.error('Error:', error);
         Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');

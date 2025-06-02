@@ -8,10 +8,10 @@ interface Props {
   activa: { id: number; nombre: string; estado: number };
   setActiva: React.Dispatch<React.SetStateAction<{ id: number; nombre: string; estado: number }>>;
   setReload?: React.Dispatch<React.SetStateAction<number>>;
-  setRespuesta: React.Dispatch<React.SetStateAction<string | null>>;
+
 }
 
-export default function EditarPresentacion({ activa, setActiva, setReload, setRespuesta }: Props) {
+export default function EditarPresentacion({ activa, setActiva, setReload }: Props) {
 
   interface Presentacion {
     id: number;
@@ -38,20 +38,19 @@ export default function EditarPresentacion({ activa, setActiva, setReload, setRe
         });
 
         if (!response.ok) {
-          setRespuesta('Hubo un error al guardar los datos');
-          setTimeout(() => {
-            setRespuesta(null);
-          }, 2000);
           const errorData = await response.json(); // <-- leer detalle del error
           throw new Error(errorData.message || response.statusText);
         }
 
         const data = await response.json();
-        setRespuesta(data.message);
+        Swal.fire({
+          icon: 'success',
+          title: 'Éxito',
+          text: data.message,
+          timer: 3000,
+          showConfirmButton: false,
+        });
         setReload?.((prev) => prev + 1);
-        setTimeout(() => {
-          setRespuesta(null);
-        }, 2000);
         setTimeout(() => {
           setActiva({ id: 0, nombre: "", estado: 0 });
         }, 5000);

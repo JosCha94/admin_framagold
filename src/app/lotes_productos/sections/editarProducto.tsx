@@ -65,7 +65,17 @@ export default function EditarProducto({ productoId, productos, setReload }: Pro
         Swal.fire('Exito', data.message, 'success');
       } catch (error) {
         console.error('Error:', error);
-        Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
+        if (
+          typeof error === 'object' &&
+          error !== null &&
+          'message' in error &&
+          typeof (error as { message?: string }).message === 'string' &&
+          ((error as { message?: string }).message?.includes('23000'))
+        ) {
+          Swal.fire('Error', 'El producto ya existe o hay un conflicto de datos.', 'error');
+        } else {
+          Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
+        }
       }
     };
     fetchData();

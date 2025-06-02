@@ -19,7 +19,7 @@ export default function PagePresentaciones() {
           </div>
         </div>
         <div className="h-full p-20">
-          <EditarPresentacion activa={activa} setActiva={setActiva} setReload={setReload} setRespuesta={setRespuesta} />
+          <EditarPresentacion activa={activa} setActiva={setActiva} setReload={setReload} />
         </div>
         {respuesta && (
           <div className="col-span-2 h-[20%] p-20">
