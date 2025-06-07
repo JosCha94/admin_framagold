@@ -61,8 +61,19 @@ export default function EditarProducto({ productoId, productos, setReload }: Pro
           throw new Error(errorData.message || response.statusText);
         }
         const data = await response.json();
-        setReload?.((prev) => prev + 1);
-        Swal.fire('Exito', data.message, 'success');
+        if (data.status == 1) {
+          setReload?.((prev) => prev + 1);
+          Swal.fire({
+            icon: 'success',
+            title: 'Éxito',
+            text: data.message,
+            timer: 2000,
+            showConfirmButton: false,
+          });
+        } else {
+          Swal.fire('Error', data.message, 'error');
+        }
+
       } catch (error) {
         console.error('Error:', error);
         if (
@@ -70,9 +81,9 @@ export default function EditarProducto({ productoId, productos, setReload }: Pro
           error !== null &&
           'message' in error &&
           typeof (error as { message?: string }).message === 'string' &&
-          ((error as { message?: string }).message?.includes('23000'))
+          (error as { message?: string }).message?.includes('1062')
         ) {
-          Swal.fire('Error', 'El producto ya existe o hay un conflicto de datos.', 'error');
+          Swal.fire('Error', 'Ya existe un producto con ese nombre.', 'error');
         } else {
           Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
         }

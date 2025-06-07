@@ -2,6 +2,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Button } from "@/components/ui/button";
+import Swal from 'sweetalert2';
 
 interface Props {
   activa: { id: number; nombre: string; estado: number };
@@ -10,7 +11,7 @@ interface Props {
   setRespuesta: React.Dispatch<React.SetStateAction<string | null>>;
 }
 
-export default function EditarCategoria({ activa, setActiva, setReload, setRespuesta }: Props) {
+export default function EditarCategoria({ activa, setActiva, setReload }: Props) {
 
   interface Categoria {
     id: number;
@@ -36,27 +37,44 @@ export default function EditarCategoria({ activa, setActiva, setReload, setRespu
           }),
         });
 
-        if (!response.ok) {
-          setRespuesta('Hubo un error al guardar los datos');
-          setTimeout(() => {
-            setRespuesta(null);
-          }, 2000);
-          const errorData = await response.json(); // <-- leer detalle del error
-          console.error('Error del servidor:', errorData);
-          throw new Error(errorData.message || response.statusText);
-        }
         const data = await response.json();
-        setRespuesta(data.message);
-        setReload?.((prev) => prev + 1);
-        setTimeout(() => {
-          setRespuesta(null);
-        }, 2000);
-        setTimeout(() => {
-          setActiva({ id: 0, nombre: "", estado: 0 });
-        }, 5000);
+        if (!response.ok) {
+          throw new Error(data.message || response.statusText);
+        }
 
+
+        if (data.status == 1) {
+          setReload?.((prev) => prev + 1);
+          Swal.fire({
+            title: 'Éxito',
+            text: data.message,
+            icon: 'success',
+            timer: 2000,
+            showConfirmButton: false,
+          });
+          setTimeout(() => {
+            setActiva({ id: 0, nombre: "", estado: 0 });
+          }, 5000);
+        } else {
+          Swal.fire({
+            title: 'Érror',
+            text: data.message,
+            icon: 'error',
+          });
+        }
       } catch (error) {
         console.error('Error:', error);
+        if (
+          typeof error === 'object' &&
+          error !== null &&
+          'message' in error &&
+          typeof (error as { message?: string }).message === 'string' &&
+          (error as { message?: string }).message?.includes('1062')
+        ) {
+          Swal.fire('Error', 'Ya existe una categoria con ese nombre.', 'error');
+        } else {
+          Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
+        }
       }
     };
     fetchData();

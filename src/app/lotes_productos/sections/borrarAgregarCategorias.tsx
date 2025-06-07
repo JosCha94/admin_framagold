@@ -59,7 +59,8 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
         icon: 'success',
         title: 'Éxito',
         text: data.message,
-        confirmButtonText: 'Aceptar',
+        timer: 2000,
+        showConfirmButton: false,
       });
     } catch (error) {
       console.error('Error:', error);
@@ -67,7 +68,6 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
         icon: 'error',
         title: 'Error',
         text: 'Hubo un error al eliminar la categoría',
-        confirmButtonText: 'Aceptar',
       });
     };
   };
@@ -94,23 +94,37 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
       const data = await response.json();
 
       // Actualiza el estado después de agregar
-      setCat((prevData) => [...prevData, { id_Categoria }]);
-      setSelectCategoria('');
-      setReload?.((prev) => prev + 1);
-      Swal.fire({
-        icon: 'success',
-        title: 'Éxito',
-        text: data.message,
-        confirmButtonText: 'Aceptar',
-      });
+      if (data.status == 1) {
+        setCat((prevData) => [...prevData, { id_Categoria }]);
+        setSelectCategoria('');
+        setReload?.((prev) => prev + 1);
+        Swal.fire({
+          icon: 'success',
+          title: 'Éxito',
+          text: data.message,
+          confirmButtonText: 'Aceptar',
+        });
+      } else {
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: data.message,
+          confirmButtonText: 'Aceptar',
+        });
+      }
     } catch (error) {
-      console.error("Error:", error);
-      Swal.fire({
-        icon: 'error',
-        title: 'Error',
-        text: error instanceof Error ? error.message : 'Hubo un error al agregar la categoría',
-        confirmButtonText: 'Aceptar',
-      });
+      console.error('Error:', error);
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'message' in error &&
+        typeof (error as { message?: string }).message === 'string' &&
+        (error as { message?: string }).message?.includes('1062')
+      ) {
+        Swal.fire('Error', 'El producto ya esta asignado a esa categoria.', 'error');
+      } else {
+        Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
+      }
     }
   };
 

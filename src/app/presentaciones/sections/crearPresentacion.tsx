@@ -37,17 +37,35 @@ export default function CrearPresentacion({ setReload }: Props) {
         }
 
         const data = await response.json();
-        Swal.fire({
-          icon: 'success',
-          title: 'Éxito',
-          text: data.message,
-          timer: 3000,
-          showConfirmButton: false,
-        });
-        setReload?.((prev) => prev + 1);
+        if (data.status == 1) {
+          Swal.fire({
+            icon: 'success',
+            title: 'Éxito',
+            text: data.message,
+            timer: 2000,
+            showConfirmButton: false,
+          });
+          setReload?.((prev) => prev + 1);
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: data.message,
+          });
+        }
       } catch (error) {
         console.error('Error:', error);
-        Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
+        if (
+          typeof error === 'object' &&
+          error !== null &&
+          'message' in error &&
+          typeof (error as { message?: string }).message === 'string' &&
+          (error as { message?: string }).message?.includes('1062')
+        ) {
+          Swal.fire('Error', 'Ya existe una presentación con ese nombre.', 'error');
+        } else {
+          Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
+        }
       }
     };
     fetchData();

@@ -55,17 +55,36 @@ export default function CrearProducto({ setReload, categorias }: Props) {
         if (!response.ok) {
           throw new Error(data.message || response.statusText);
         }
-        console.log('Datos guardados:', data);
-        setReload?.((prev) => prev + 1);
 
         if (data.status == 1) {
-          Swal.fire('Éxito', data.message, 'success');
+          Swal.fire({
+            icon: 'success',
+            title: 'Éxito',
+            text: data.message,
+            timer: 2000,
+            showConfirmButton: false,
+          });
+          setReload?.((prev) => prev + 1);
         } else {
-          Swal.fire('Error', data.message, 'error');
+          if (data.message.includes('1062')) {
+            Swal.fire('Error', 'Ya existe un producto con ese nombre.', 'error');
+          } else {
+            Swal.fire('Error', data.message, 'error');
+          }
         }
       } catch (error) {
-        console.error('Error al guardar los datos:', error);
-        Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
+        console.error('Error:', error);
+        if (
+          typeof error === 'object' &&
+          error !== null &&
+          'message' in error &&
+          typeof (error as { message?: string }).message === 'string' &&
+          (error as { message?: string }).message?.includes('1062')
+        ) {
+          Swal.fire('Error', 'Ya existe una presentación con ese nombre.', 'error');
+        } else {
+          Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
+        }
       }
     };
     fetchData();
