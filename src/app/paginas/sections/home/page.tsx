@@ -40,6 +40,7 @@ export default function Home() {
     try {
       const response = await fetch('http://localhost:8000/api/pages/register', {
         method: 'POST', // Cambia a 'PUT' o 'PATCH' si estás actualizando datos
+        credentials: "include",
         headers: {
           'Content-Type': 'application/json',
         },
@@ -57,7 +58,13 @@ export default function Home() {
 
       const data = await response.json();
       console.log('Datos guardados con éxito:', data);
-      Swal.fire('Exito', 'Datos guardados con éxito', 'success');
+      Swal.fire({
+        icon: 'success',
+        title: 'Éxito',
+        text: data.message,
+        timer: 2000,
+        showConfirmButton: false,
+      });
     } catch (error) {
       console.error('Error:', error);
       Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');

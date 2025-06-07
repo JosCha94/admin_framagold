@@ -22,6 +22,7 @@ export default function Nosotros() {
         setDataOriginal(data);
       } catch (error) {
         console.error('Error al cargar la página:', error);
+        Swal.fire('Error', 'Hubo un error al cargar los datos', 'error');
       }
     };
 
@@ -43,6 +44,7 @@ export default function Nosotros() {
     try {
       const response = await fetch('http://localhost:8000/api/pages/register', {
         method: 'POST', // Cambia a 'PUT' o 'PATCH' si estás actualizando datos
+        credentials: "include",
         headers: {
           'Content-Type': 'application/json',
         },
@@ -59,8 +61,13 @@ export default function Nosotros() {
       }
 
       const data = await response.json();
-      Swal.fire('Exito', 'Datos guardados con éxito', 'success');
-      alert(data.message);
+      Swal.fire({
+        icon: 'success',
+        title: 'Éxito',
+        text: data.message,
+        timer: 2000,
+        showConfirmButton: false,
+      });
     } catch (error) {
       console.error('Error:', error);
       Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');

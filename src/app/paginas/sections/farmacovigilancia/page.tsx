@@ -4,6 +4,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@radix-ui/react-label";
 import { useEffect, useState } from "react";
 import { getPageData } from '@/lib/apis';
+import Swal from 'sweetalert2';
+
 
 export default function Farmacovigilancia() {
   const [formData, setFormData] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | null }>({});
@@ -56,10 +58,16 @@ export default function Farmacovigilancia() {
       }
 
       const data = await response.json();
-      console.log('Datos guardados con éxito:', data);
-      alert('Datos guardados con éxito');
+      Swal.fire({
+        icon: 'success',
+        title: 'Éxito',
+        text: data.message,
+        timer: 2000,
+        showConfirmButton: false,
+      });
     } catch (error) {
       console.error('Error:', error);
+      Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
     }
   };
 

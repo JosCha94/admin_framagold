@@ -55,8 +55,13 @@ export default function Proveedores() {
       }
 
       const data = await response.json();
-      console.log('Datos guardados con éxito:', data);
-      Swal.fire('Exito', 'Datos guardados con éxito', 'success');
+      Swal.fire({
+        icon: 'success',
+        title: 'Éxito',
+        text: data.message,
+        timer: 2000,
+        showConfirmButton: false,
+      });
     } catch (error) {
       console.error('Error al guardar los datos:', error);
       Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
