@@ -93,7 +93,7 @@ export default function Home() {
   };
 
   return (
-    <section className="grid grid-cols-2 gap-20 p-4 px-110 ">
+    <section className="grid md:grid-cols-2 grid-cols-1 gap-20 p-4 md:px-110 ">
       {/* ---------------- BANNER ------------------ */}
 
       <ImagesBanner formData={formData} setFormData={setFormData} />
@@ -104,7 +104,7 @@ export default function Home() {
 
       {/* ----------------- CONTACTO ----------------- */}
 
-      <h2 className='col-span-2 text-32 text-center font-semibold py-10'>Contacto</h2>
+      <h2 className='md:col-span-2 text-32 text-center font-semibold py-10'>Contacto</h2>
       <div className="grid w-full  items-center gap-1.5">
         <Label htmlFor="{formDatpictureContacto">Titulo</Label>
         <Input id='tituloContacto' className='h-30' type="text" value={typeof formData.tituloContacto === 'string' ? formData.tituloContacto : ''} onChange={handleInputChange} />
@@ -116,7 +116,7 @@ export default function Home() {
 
 
       {/* ------------------------ BOTON GUARDAR ------------------------ */}
-      <div className='col-span-2 w-full flex justify-center items-center'>
+      <div className='nd:col-span-2 w-full flex justify-center items-center'>
         <Button className='h-45 mt-15' variant="boton" size="boton" type="button" onClick={handleGuardar}>
           Guardar
         </Button>

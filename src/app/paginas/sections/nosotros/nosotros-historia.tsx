@@ -66,7 +66,7 @@ export default function NosotrosHistoria({
   };
   return (
     <>
-      <h2 className='col-span-2 text-32 text-center font-semibold py-10'>Historia</h2>
+      <h2 className='md:col-span-2 text-32 text-center font-semibold py-10'>Historia</h2>
       <div className="grid w-full  items-center gap-1.5">
         <Label htmlFor="tituloHistoria">Titulo Historia</Label>
         <Input id="tituloHistoria" type="text" className='h-30' value={typeof formData.tituloHistoria === 'string' ? formData.tituloHistoria : ''} onChange={handleInputChange} />

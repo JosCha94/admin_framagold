@@ -67,7 +67,7 @@ export default function NosotrosCertificados({
   };
   return (
     <>
-      <h2 className='col-span-2 text-32 text-center font-semibold py-10'>Certificados</h2>
+      <h2 className='md:col-span-2 text-32 text-center font-semibold py-10'>Certificados</h2>
       <div className="grid w-full  items-center gap-1.5">
         <Label htmlFor="tituloCertificado">Titulo Certificados</Label>
         <Input id="tituloCertificado" type="text" className='h-30' value={typeof formData.tituloCertificado === 'string' ? formData.tituloCertificado : ''} onChange={handleInputChange} />

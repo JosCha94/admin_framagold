@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 
 interface Props {
   setReload?: React.Dispatch<React.SetStateAction<number>>;
-  setRespuesta: React.Dispatch<React.SetStateAction<string | null>>;
+
 }
 
 export default function CrearCategoria({ setReload }: Props) {

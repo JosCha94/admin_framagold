@@ -64,7 +64,7 @@ export default function ContactoRedes({
   };
   return (
     <>
-      <h2 className='col-span-2 text-32 text-center font-semibold py-10'>Redes</h2>
+      <h2 className='md:col-span-2 text-32 text-center font-semibold py-10'>Redes</h2>
 
       <div className="grid w-full items-center gap-1.5 !text-black">
         <Label htmlFor="pictureRed">redes</Label>

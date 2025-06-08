@@ -99,9 +99,9 @@ export default function Lotes({ productoId }: LotesProps) {
   ];
 
   return (
-    <div className="container py-25">
+    <div className="md:container py-25">
       <h2 className="text-center">Lotes</h2>
-      <div className="flex justify-between">
+      <div className="flex md:flex-row flex-col justify-between gap-10">
         <div>
           <p className="text-18 font-semibold">Buscar por:</p>
           <Input

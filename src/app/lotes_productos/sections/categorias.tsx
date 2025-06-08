@@ -20,7 +20,7 @@ export default function Categorias({ setCategoriaId, setProductoId, categoriaId,
   return (
     <>
       <h2 className="text-center">Categorias</h2>
-      <div className="flex justify-around gap-20 w-fit mx-auto mt-10">
+      <div className="flex justify-around gap-20 w-fit mx-auto mt-10 flex-wrap">
         <Button
           variant="boton3"
           size={"boton"}

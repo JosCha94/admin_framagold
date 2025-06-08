@@ -91,7 +91,7 @@ export default function Productos({ setBuscarProductos, buscarProductos, categor
   }, [categoriaId, productos, buscarProductos]); // Dependencias actualizadas
 
   return (
-    <div className="container py-25">
+    <div className="md:container py-25">
       <h2 className="text-center">Productos</h2>
       <Input
         type="text"

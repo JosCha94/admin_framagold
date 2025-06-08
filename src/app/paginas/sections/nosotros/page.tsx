@@ -97,10 +97,10 @@ export default function Nosotros() {
   };
 
   return (
-    <section className="grid grid-cols-2 gap-20 p-4 px-110 ">
+    <section className="grid md:grid-cols-2 grid-cols-1 gap-20 p-4 md:px-110 ">
       {/* ---------------- BANNER ------------------ */}
 
-      <h2 className='col-span-2 text-32 text-center font-semibold py-10'>Banner</h2>
+      <h2 className='md:col-span-2 text-32 text-center font-semibold py-10'>Banner</h2>
       <div className="grid w-full  items-center gap-1.5">
         <Label htmlFor="tituloBanner">Titulo Banner</Label>
         <Input id="tituloBanner" type="text" className='h-30' value={typeof formData.tituloBanner === 'string' ? formData.tituloBanner : ''} onChange={handleInputChange} />
@@ -112,7 +112,7 @@ export default function Nosotros() {
 
       {/* ------------------------ SECCION QUIENES SOMOS ------------------------ */}
 
-      <h2 className='col-span-2 text-32 text-center font-semibold py-10'>Seccion Quienes Somos</h2>
+      <h2 className='md:col-span-2 text-32 text-center font-semibold py-10'>Seccion Quienes Somos</h2>
       <div>
         <div className="grid w-full  items-center gap-1.5">
           <Label htmlFor="tituloSomos">Titulo Somos</Label>
@@ -134,8 +134,8 @@ export default function Nosotros() {
 
       {/* ------------------------ SECCION MISION VISION ------------------------ */}
 
-      <h2 className='col-span-2 text-32 text-center font-semibold py-10'>Misión Visión</h2>
-      <div className="col-span-2 grid w-full  items-center gap-1.5 !text-black">
+      <h2 className='md:col-span-2 text-32 text-center font-semibold py-10'>Misión Visión</h2>
+      <div className="md;col-span-2 grid w-full  items-center gap-1.5 !text-black">
         <Label htmlFor="pictureMV">Imagen Mision Vision</Label>
         <Input id="pictureMV" type="text" className='h-30' value={typeof formData.pictureMV === 'string' ? formData.pictureMV : ''} onChange={handleInputChange} />
       </div>
@@ -156,7 +156,7 @@ export default function Nosotros() {
       <NosotrosCertificados formData={formData} setFormData={setFormData} handleInputChange={handleInputChange} />
 
       {/* ------------------------ BOTON GUARDAR ------------------------ */}
-      <div className='col-span-2 w-full flex justify-center items-center'>
+      <div className='md:col-span-2 w-full flex justify-center items-center'>
         <Button className='h-45 mt-15' variant="boton" size="boton" type="button" onClick={handleGuardar}>
           Guardar
         </Button>

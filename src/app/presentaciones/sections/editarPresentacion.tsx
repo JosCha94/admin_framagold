@@ -98,7 +98,7 @@ export default function EditarPresentacion({ activa, setActiva, setReload }: Pro
 
     activa.id !== 0 ? (
       <>
-        <h2 className="pl-150">Editar Presentación</h2>
+        <h2 className="md:pl-150 flex md:justify-start justify-center">Editar Presentación</h2>
         <Input
           className="h-30 mt-25"
           type="text"

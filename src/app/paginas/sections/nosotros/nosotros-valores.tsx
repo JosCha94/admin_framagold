@@ -66,7 +66,7 @@ export default function NosotrosValores({
   };
   return (
     <>
-      <h2 className='col-span-2 text-32 text-center font-semibold py-10'>Valores</h2>
+      <h2 className='md:col-span-2 text-32 text-center font-semibold py-10'>Valores</h2>
       <div className="grid w-full  items-center gap-1.5">
         <Label htmlFor="tituloValores">Titulo Valores</Label>
         <Input id="tituloValores" type="text" className='h-30' value={typeof formData.tituloValores === 'string' ? formData.tituloValores : ''} onChange={handleInputChange} />

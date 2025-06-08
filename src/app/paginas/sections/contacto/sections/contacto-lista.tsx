@@ -74,7 +74,7 @@ export default function ListaContacto({
   };
   return (
     <>
-      <h2 className='col-span-2 text-32 text-center font-semibold py-10'>Links Contacto</h2>
+      <h2 className='md:col-span-2 text-32 text-center font-semibold py-10'>Links Contacto</h2>
       <div className="grid w-full items-center gap-1.5 !text-black">
         <Label htmlFor="iconContacto">Links de Contacto</Label>
         <Input id="iconContacto" type="text" placeholder="Icono" className='h-30' value={inputLinks.ico} onChange={(e) => setInputLinks({ ...inputLinks, ico: e.target.value })} />

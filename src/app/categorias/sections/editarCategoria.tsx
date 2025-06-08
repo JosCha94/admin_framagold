@@ -9,7 +9,6 @@ interface Props {
   activa: { id: number; nombre: string; estado: number };
   setActiva: React.Dispatch<React.SetStateAction<{ id: number; nombre: string; estado: number }>>;
   setReload?: React.Dispatch<React.SetStateAction<number>>;
-  setRespuesta: React.Dispatch<React.SetStateAction<string | null>>;
 }
 
 export default function EditarCategoria({ activa, setActiva, setReload }: Props) {
@@ -96,7 +95,7 @@ export default function EditarCategoria({ activa, setActiva, setReload }: Props)
 
     activa.id !== 0 ? (
       <>
-        <h2 className="pl-150">Editar Categoria</h2>
+        <h2 className="md:pl-150 flex md:justify-start justify-center">Editar Categoria</h2>
         <Input
           className="h-30 mt-25"
           type="text"

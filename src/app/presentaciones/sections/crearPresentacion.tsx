@@ -7,7 +7,6 @@ import { useRouter } from 'next/navigation';
 
 interface Props {
   setReload?: React.Dispatch<React.SetStateAction<number>>;
-  setRespuesta: React.Dispatch<React.SetStateAction<string | null>>;
 }
 
 export default function CrearPresentacion({ setReload }: Props) {
@@ -89,7 +88,7 @@ export default function CrearPresentacion({ setReload }: Props) {
           handleGuardar({ presentacion: presentacion || "" });
         }}
       >
-        <h2>Crear Presentación</h2>
+        <h2 className='text-center'>Crear Presentación</h2>
 
         <Input
           placeholder='Nombre de la presentación'

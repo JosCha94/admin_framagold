@@ -64,7 +64,7 @@ export default function ImagesBanner({
   };
   return (
     <>
-      <h2 className='col-span-2 text-32 text-center font-semibold py-10'>Banner</h2>
+      <h2 className='md:col-span-2 text-32 text-center font-semibold py-10'>Banner</h2>
       <div className="grid w-full  items-center gap-1.5">
         <Label htmlFor="imgBanner">Imagen</Label>
         <Input id='imgBanner' type="text" placeholder="Imagen" className="h-30" value={inputImgBan} onChange={(e) => setInputImgBan(e.target.value)} />
