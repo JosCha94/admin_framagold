@@ -3,6 +3,7 @@ import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Button } from "@/components/ui/button";
 import Swal from 'sweetalert2';
+import { useRouter } from 'next/navigation';
 
 interface Props {
   activa: { id: number; nombre: string; estado: number };
@@ -13,6 +14,7 @@ interface Props {
 
 export default function EditarCategoria({ activa, setActiva, setReload }: Props) {
 
+  const router = useRouter();
   interface Categoria {
     id: number;
     categoria: string;
@@ -43,24 +45,26 @@ export default function EditarCategoria({ activa, setActiva, setReload }: Props)
         }
 
 
-        if (data.status == 1) {
-          setReload?.((prev) => prev + 1);
-          Swal.fire({
-            title: 'Éxito',
-            text: data.message,
-            icon: 'success',
-            timer: 2000,
-            showConfirmButton: false,
-          });
-          setTimeout(() => {
-            setActiva({ id: 0, nombre: "", estado: 0 });
-          }, 5000);
-        } else {
-          Swal.fire({
-            title: 'Érror',
-            text: data.message,
-            icon: 'error',
-          });
+        switch (data.status) {
+          case 1:
+            setReload?.((prev) => prev + 1);
+            Swal.fire({
+              title: 'Éxito',
+              text: data.message,
+              icon: 'success',
+              timer: 2000,
+              showConfirmButton: false,
+            });
+            setTimeout(() => {
+              setActiva({ id: 0, nombre: "", estado: 0 });
+            }, 5000);
+            break;
+          case 1062:
+            Swal.fire('Error', 'Ya existe un categoria con ese nombre.', 'error');
+            break;
+          default:
+            Swal.fire('Error', data.message, 'error');
+            break;
         }
       } catch (error) {
         console.error('Error:', error);
@@ -69,9 +73,16 @@ export default function EditarCategoria({ activa, setActiva, setReload }: Props)
           error !== null &&
           'message' in error &&
           typeof (error as { message?: string }).message === 'string' &&
-          (error as { message?: string }).message?.includes('1062')
+          (error as { message?: string }).message?.includes('No autenticado')
         ) {
-          Swal.fire('Error', 'Ya existe una categoria con ese nombre.', 'error');
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Inicie session para continuar',
+            timer: 2000,
+            showConfirmButton: false,
+          });
+          router.push('/');
         } else {
           Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
         }

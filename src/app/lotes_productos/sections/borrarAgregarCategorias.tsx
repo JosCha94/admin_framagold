@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import Swal from 'sweetalert2';
+import { useRouter } from 'next/navigation';
 
 interface Props {
   categorias: { id: number; nombre: string }[];
@@ -22,7 +23,7 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
   const [cat, setCat] = useState<{ id_Categoria: number }[]>([]);
   const [selectCategoria, setSelectCategoria] = useState('');
 
-
+  const router = useRouter();
   useEffect(() => {
     const categoriasProducto = productos
       .filter((producto) => producto.id === productoId)
@@ -64,11 +65,24 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
       });
     } catch (error) {
       console.error('Error:', error);
-      Swal.fire({
-        icon: 'error',
-        title: 'Error',
-        text: 'Hubo un error al eliminar la categoría',
-      });
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'message' in error &&
+        typeof (error as { message?: string }).message === 'string' &&
+        (error as { message?: string }).message?.includes('No autenticado')
+      ) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Inicie session para continuar',
+          timer: 2000,
+          showConfirmButton: false,
+        });
+        router.push('/');
+      } else {
+        Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
+      }
     };
   };
 
@@ -94,23 +108,26 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
       const data = await response.json();
 
       // Actualiza el estado después de agregar
-      if (data.status == 1) {
-        setCat((prevData) => [...prevData, { id_Categoria }]);
-        setSelectCategoria('');
-        setReload?.((prev) => prev + 1);
-        Swal.fire({
-          icon: 'success',
-          title: 'Éxito',
-          text: data.message,
-          confirmButtonText: 'Aceptar',
-        });
-      } else {
-        Swal.fire({
-          icon: 'error',
-          title: 'Error',
-          text: data.message,
-          confirmButtonText: 'Aceptar',
-        });
+
+      switch (data.status) {
+        case 1:
+          Swal.fire({
+            icon: 'success',
+            title: 'Éxito',
+            text: data.message,
+            timer: 2000,
+            showConfirmButton: false,
+          });
+          setCat((prevData) => [...prevData, { id_Categoria }]);
+          setSelectCategoria('');
+          setReload?.((prev) => prev + 1);
+          break;
+        case 1062:
+          Swal.fire('Error', 'Ya esta este producto asignado a esa categoria.', 'error');
+          break;
+        default:
+          Swal.fire('Error', data.message, 'error');
+          break;
       }
     } catch (error) {
       console.error('Error:', error);
@@ -119,9 +136,16 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
         error !== null &&
         'message' in error &&
         typeof (error as { message?: string }).message === 'string' &&
-        (error as { message?: string }).message?.includes('1062')
+        (error as { message?: string }).message?.includes('No autenticado')
       ) {
-        Swal.fire('Error', 'El producto ya esta asignado a esa categoria.', 'error');
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Inicie session para continuar',
+          timer: 2000,
+          showConfirmButton: false,
+        });
+        router.push('/');
       } else {
         Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
       }

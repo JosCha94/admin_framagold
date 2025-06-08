@@ -3,6 +3,8 @@ import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Button } from "@/components/ui/button";
 import Swal from 'sweetalert2';
+import { useRouter } from 'next/navigation';
+
 
 interface Props {
   activa: { id: number; nombre: string; estado: number };
@@ -18,7 +20,7 @@ export default function EditarPresentacion({ activa, setActiva, setReload }: Pro
     presentacion: string;
     estado: number;
   }
-
+  const router = useRouter();
   const handleGuardar = async ({ id, presentacion, estado }: Presentacion) => {
 
     const fetchData = async () => {
@@ -43,26 +45,28 @@ export default function EditarPresentacion({ activa, setActiva, setReload }: Pro
         }
 
         const data = await response.json();
-        if (data.status == 1) {
-          Swal.fire({
-            icon: 'success',
-            title: 'Éxito',
-            text: data.message,
-            timer: 3000,
-            showConfirmButton: false,
-          });
-          setReload?.((prev) => prev + 1);
-          setTimeout(() => {
-            setActiva({ id: 0, nombre: "", estado: 0 });
-          }, 5000);
-        } else {
-          Swal.fire({
-            icon: 'error',
-            title: 'Error',
-            text: data.message,
-          });
-        }
 
+        switch (data.status) {
+          case 1:
+            Swal.fire({
+              icon: 'success',
+              title: 'Éxito',
+              text: data.message,
+              timer: 3000,
+              showConfirmButton: false,
+            });
+            setReload?.((prev) => prev + 1);
+            setTimeout(() => {
+              setActiva({ id: 0, nombre: "", estado: 0 });
+            }, 5000);
+            break;
+          case 1062:
+            Swal.fire('Error', 'Ya existe un presentación con ese nombre.', 'error');
+            break;
+          default:
+            Swal.fire('Error', data.message, 'error');
+            break;
+        }
       } catch (error) {
         console.error('Error:', error);
         if (
@@ -70,9 +74,16 @@ export default function EditarPresentacion({ activa, setActiva, setReload }: Pro
           error !== null &&
           'message' in error &&
           typeof (error as { message?: string }).message === 'string' &&
-          (error as { message?: string }).message?.includes('1062')
+          (error as { message?: string }).message?.includes('No autenticado')
         ) {
-          Swal.fire('Error', 'Ya existe una presentación con ese nombre.', 'error');
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Inicie session para continuar',
+            timer: 2000,
+            showConfirmButton: false,
+          });
+          router.push('/');
         } else {
           Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
         }

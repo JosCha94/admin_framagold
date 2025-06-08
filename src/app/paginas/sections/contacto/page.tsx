@@ -6,10 +6,14 @@ import { Input } from '@/components/ui/input';
 import ContactoRedes from './sections/contacto-redes';
 import { getPageData } from '@/lib/apis';
 import Swal from 'sweetalert2';
+import { useRouter } from 'next/navigation';
+
 
 export default function Contacto() {
   const [formData, setFormData] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | { ico: string; txt: string; link: string; tipo: string }[] | null }>({});
   const [dataOriginal, setDataOriginal] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | { ico: string; txt: string; link: string; tipo: string }[] | null }>({});
+
+  const router = useRouter();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -57,7 +61,7 @@ export default function Contacto() {
       }
 
       const data = await response.json();
-      console.log('Datos guardados con éxito:', data);
+      // console.log('Datos guardados con éxito:', data);
       Swal.fire({
         icon: 'success',
         title: 'Éxito',
@@ -67,7 +71,24 @@ export default function Contacto() {
       });
     } catch (error) {
       console.error('Error:', error);
-      Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'message' in error &&
+        typeof (error as { message?: string }).message === 'string' &&
+        (error as { message?: string }).message?.includes('No autenticado')
+      ) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Inicie session para continuar',
+          timer: 2000,
+          showConfirmButton: false,
+        });
+        router.push('/');
+      } else {
+        Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
+      }
     }
   };
 

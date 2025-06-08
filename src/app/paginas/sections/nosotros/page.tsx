@@ -9,10 +9,14 @@ import NosotrosHistoria from "./nosotros-historia";
 import NosotrosCertificados from "./nosotros-certificados";
 import { getPageData } from "@/lib/apis";
 import Swal from 'sweetalert2';
+import { useRouter } from 'next/navigation';
+
 
 export default function Nosotros() {
   const [dataOriginal, setDataOriginal] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | null }>({});
   const [formData, setFormData] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | null }>({});
+
+  const router = useRouter();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -70,7 +74,24 @@ export default function Nosotros() {
       });
     } catch (error) {
       console.error('Error:', error);
-      Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'message' in error &&
+        typeof (error as { message?: string }).message === 'string' &&
+        (error as { message?: string }).message?.includes('No autenticado')
+      ) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Inicie session para continuar',
+          timer: 2000,
+          showConfirmButton: false,
+        });
+        router.push('/');
+      } else {
+        Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
+      }
 
     }
   };

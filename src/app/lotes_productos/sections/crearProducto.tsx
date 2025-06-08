@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useState } from 'react';
 import { Textarea } from '@/components/ui/textarea';
+import { useRouter } from 'next/navigation';
 import {
   Select,
   SelectContent,
@@ -26,6 +27,7 @@ export default function CrearProducto({ setReload, categorias }: Props) {
     categoria: 0,
   });
 
+  const router = useRouter();
 
   interface Producto {
     nombre: string;
@@ -37,7 +39,6 @@ export default function CrearProducto({ setReload, categorias }: Props) {
 
     const fetchData = async () => {
       try {
-
         const response = await fetch('http://localhost:8000/api/productos/crear', {
           method: 'POST',
           credentials: "include",
@@ -45,9 +46,9 @@ export default function CrearProducto({ setReload, categorias }: Props) {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            nombre: nombre,
-            descripcion: descripcion,
-            categoria: categoria,
+            nombre,
+            descripcion,
+            categoria,
           }),
         });
 
@@ -56,21 +57,23 @@ export default function CrearProducto({ setReload, categorias }: Props) {
           throw new Error(data.message || response.statusText);
         }
 
-        if (data.status == 1) {
-          Swal.fire({
-            icon: 'success',
-            title: 'Éxito',
-            text: data.message,
-            timer: 2000,
-            showConfirmButton: false,
-          });
-          setReload?.((prev) => prev + 1);
-        } else {
-          if (data.message.includes('1062')) {
+        switch (data.status) {
+          case 1:
+            Swal.fire({
+              icon: 'success',
+              title: 'Éxito',
+              text: data.message,
+              timer: 2000,
+              showConfirmButton: false,
+            });
+            setReload?.((prev) => prev + 1);
+            break;
+          case 1062:
             Swal.fire('Error', 'Ya existe un producto con ese nombre.', 'error');
-          } else {
+            break;
+          default:
             Swal.fire('Error', data.message, 'error');
-          }
+            break;
         }
       } catch (error) {
         console.error('Error:', error);
@@ -79,16 +82,24 @@ export default function CrearProducto({ setReload, categorias }: Props) {
           error !== null &&
           'message' in error &&
           typeof (error as { message?: string }).message === 'string' &&
-          (error as { message?: string }).message?.includes('1062')
+          (error as { message?: string }).message?.includes('No autenticado')
         ) {
-          Swal.fire('Error', 'Ya existe una presentación con ese nombre.', 'error');
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Inicie session para continuar',
+            timer: 2000,
+            showConfirmButton: false,
+          });
+          router.push('/');
         } else {
           Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
         }
       }
     };
+
     fetchData();
-  }
+  };
 
   return (
     <form
