@@ -74,8 +74,6 @@ export default function EditarCategoria({ activa, setActiva, setReload }: Props)
           throw new Error(data.message || response.statusText);
         }
 
-
-
         setReload?.((prev) => prev + 1);
         Swal.fire({
           title: 'Éxito',

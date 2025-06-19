@@ -34,9 +34,11 @@ export default function ListarPresentaciones({ setActiva, reload }: Props) {
             });
           } else {
             Swal.fire('Error', 'Hubo un error al listar las presentaciones', 'error');
+            console.error(`Error ${resultado.status}: ${resultado.message}`);
           }
           return;
         }
+
         setData(resultado);
       } catch (error) {
         console.error("Error:", error);

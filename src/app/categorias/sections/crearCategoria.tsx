@@ -79,7 +79,6 @@ export default function CrearCategoria({ setReload }: Props) {
           showConfirmButton: false,
         });
         setReload?.((prev) => prev + 1);
-
       } catch (error) {
         console.error('Error:', error);
         Swal.fire({

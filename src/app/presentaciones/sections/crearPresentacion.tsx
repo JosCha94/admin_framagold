@@ -31,50 +31,59 @@ export default function CrearPresentacion({ setReload }: Props) {
           }),
         });
 
+        const data = await response.json();
         if (!response.ok) {
-          const errorData = await response.json(); // <-- leer detalle del error
-          throw new Error(errorData.message || response.statusText);
+          if (response.status === 401) {
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Sesión expirada. Inicie sesión para continuar.',
+              confirmButtonText: 'Aceptar'
+            }).then((result) => {
+              if (result.isConfirmed) {
+                router.push('/');
+              }
+            });
+            return;
+          }
+          if (response.status === 403) {
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'No tiene permisos para realizar esta acción.',
+              confirmButtonText: 'Aceptar'
+            });
+            return;
+          }
+          if (data.code === '23000') {
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Ya existe una presentación con ese nombre.',
+              confirmButtonText: 'Aceptar'
+            });
+            return;
+          }
+          throw new Error(data.message || response.statusText);
         }
 
-        const data = await response.json();
-        switch (data.status) {
-          case 1:
-            Swal.fire({
-              icon: 'success',
-              title: 'Éxito',
-              text: data.message,
-              timer: 2000,
-              showConfirmButton: false,
-            });
-            setReload?.((prev) => prev + 1);
-            break;
-          case 1062:
-            Swal.fire('Error', 'Ya existe un presentación con ese nombre.', 'error');
-            break;
-          default:
-            Swal.fire('Error', data.message, 'error');
-            break;
-        }
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Éxito',
+          text: data.message,
+          timer: 2000,
+          showConfirmButton: false,
+        });
+        setReload?.((prev) => prev + 1);
       } catch (error) {
         console.error('Error:', error);
-        if (
-          typeof error === 'object' &&
-          error !== null &&
-          'message' in error &&
-          typeof (error as { message?: string }).message === 'string' &&
-          (error as { message?: string }).message?.includes('No autenticado')
-        ) {
-          Swal.fire({
-            icon: 'error',
-            title: 'Error',
-            text: 'Inicie session para continuar',
-            timer: 2000,
-            showConfirmButton: false,
-          });
-          router.push('/');
-        } else {
-          Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
-        }
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Ocurrió un error inesperado.',
+          confirmButtonText: 'Aceptar'
+        });
       }
     };
     fetchData();
