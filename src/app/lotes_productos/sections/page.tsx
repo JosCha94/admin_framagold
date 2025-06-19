@@ -6,8 +6,9 @@ import Productos from "./productos";
 import EditarProducto from "./editarProducto";
 import BorrarAgregarCategorias from "./borrarAgregarCategorias";
 import CrearProducto from "./crearProducto";
+import { obtenerCategorias } from '@/lib/apis';
 import Swal from 'sweetalert2';
-
+import { useRouter } from 'next/navigation';
 
 export default function PageLotesProductos() {
 
@@ -20,40 +21,39 @@ export default function PageLotesProductos() {
   const [crearProducto, setCrearProducto] = useState(false)
   const [verLotes, setVerLotes] = useState(false);
   const [reload, setReload] = useState(0);
+  const router = useRouter();
 
   useEffect(() => {
-    const fetchData = async () => {
+
+    const obtenerDatos = async () => {
       try {
-        const response = await fetch('http://localhost:8000/api/categorias/listar', {
-          headers: {
-            'Content-Type': 'application/json',
+        const resultado = await obtenerCategorias();
+        if (resultado.error) {
+          if (resultado.status === 401) {
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Sesión expirada. Inicie sesión para continuar.',
+              confirmButtonText: 'Aceptar'
+            }).then((result) => {
+              if (result.isConfirmed) {
+                router.push('/');
+              }
+            });
+          } else {
+            Swal.fire('Error', 'Hubo un error al listar las categorias', 'error');
           }
-        });
-
-        if (!response.ok) {
-          const errorData = await response.json(); // <-- leer detalle del error
-          console.error('Error del servidor:', errorData);
-          throw new Error(errorData.message || response.statusText);
+          return;
         }
-
-        const jsonData = await response.json();
-        // console.log('Datos obtenidos:', jsonData.data);
-        setCategorias(jsonData.data.map((cat: { id: number; nombre: string }) => ({
+        setCategorias(resultado.map((cat: { id: number; nombre: string }) => ({
           id: cat.id,
           nombre: cat.nombre,
         })));
       } catch (error) {
-        console.error('Error:', error);
-        Swal.fire({
-          icon: 'error',
-          title: 'Error',
-          text: 'Hubo un error al listar las categorias',
-          confirmButtonText: 'Aceptar',
-        });
+        console.error("Error:", error);
       }
     };
-
-    fetchData();
+    obtenerDatos();
   }, []);
 
 

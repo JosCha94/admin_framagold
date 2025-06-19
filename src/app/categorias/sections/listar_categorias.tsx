@@ -1,5 +1,8 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { obtenerCategorias } from '@/lib/apis';
+import Swal from 'sweetalert2';
+import { useRouter } from 'next/navigation';
 interface Props {
   setActiva: React.Dispatch<React.SetStateAction<{ id: number; nombre: string; estado: number; }>>;
   reload?: number;
@@ -10,34 +13,41 @@ export default function ListarCategorias({ setActiva, reload }: Props) {
     nombre: string;
     estado: number;
   }
-
+  const router = useRouter();
   const [data, setData] = useState<Item[]>([]);
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await fetch('http://localhost:8000/api/categorias/listar', {
-          headers: {
-            'Content-Type': 'application/json',
-          }
-        });
 
-        if (!response.ok) {
-          alert('Hubo un error al listar los datos');
-          const errorData = await response.json(); // <-- leer detalle del error
-          console.error('Error del servidor:', errorData);
-          throw new Error(errorData.message || response.statusText);
+    const obtenerDatos = async () => {
+      try {
+        const resultado = await obtenerCategorias();
+        if (resultado.error) {
+          if (resultado.status === 401) {
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Sesión expirada. Inicie sesión para continuar.',
+              confirmButtonText: 'Aceptar'
+            }).then((result) => {
+              if (result.isConfirmed) {
+                router.push('/');
+              }
+            });
+          } else {
+            Swal.fire('Error', 'Hubo un error al listar las categorias', 'error');
+            console.error(`Error ${resultado.status}: ${resultado.message}`);
+          }
+          return;
         }
 
-        const jsonData = await response.json();
-        // console.log('Datos obtenidos:', jsonData.data);
-        setData(jsonData.data);
+        setData(resultado);
       } catch (error) {
-        console.error('Error:', error);
+        console.error("Error:", error);
       }
     };
 
-    fetchData();
+    obtenerDatos();
+
   }, [reload]);
   return (
 

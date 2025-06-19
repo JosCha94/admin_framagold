@@ -1,6 +1,8 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Swal from 'sweetalert2';
+import { useRouter } from 'next/navigation';
+import { obtenerPresentaciones } from '@/lib/apis';
 interface Props {
   setActiva: React.Dispatch<React.SetStateAction<{ id: number; nombre: string; estado: number; }>>;
   reload?: number;
@@ -11,33 +13,38 @@ export default function ListarPresentaciones({ setActiva, reload }: Props) {
     nombre: string;
     estado: number;
   }
-
+  const router = useRouter();
   const [data, setData] = useState<Item[]>([]);
 
   useEffect(() => {
-    const fetchData = async () => {
+    const obtenerDatos = async () => {
       try {
-        const response = await fetch('http://localhost:8000/api/presentaciones/listar', {
-          headers: {
-            'Content-Type': 'application/json',
+        const resultado = await obtenerPresentaciones();
+        if (resultado.error) {
+          if (resultado.status === 401) {
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Sesión expirada. Inicie sesión para continuar.',
+              confirmButtonText: 'Aceptar'
+            }).then((result) => {
+              if (result.isConfirmed) {
+                router.push('/');
+              }
+            });
+          } else {
+            Swal.fire('Error', 'Hubo un error al listar las presentaciones', 'error');
           }
-        });
-
-        if (!response.ok) {
-          const errorData = await response.json(); // <-- leer detalle del error
-          throw new Error(errorData.message || response.statusText);
+          return;
         }
-
-        const jsonData = await response.json();
-        // console.log('Datos obtenidos:', jsonData.data);
-        setData(jsonData.data);
+        setData(resultado);
       } catch (error) {
-        console.error('Error:', error);
-        Swal.fire('Error', 'Hubo un error al cargar los datos', 'error');
+        console.error("Error:", error);
       }
     };
 
-    fetchData();
+    obtenerDatos();
+
   }, [reload]);
   return (
 

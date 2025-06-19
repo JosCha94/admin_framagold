@@ -26,3 +26,81 @@ export async function getPageData(page: string) {
     return {}; // Siempre devolver un objeto para evitar errores
   }
 }
+
+export async function obtenerCategorias() {
+  try {
+    const response = await fetch(
+      "http://localhost:8000/api/categorias/listar",
+      {
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    const jsonData = await response.json();
+    if (!response.ok) {
+      return {
+        error: true,
+        status: response.status,
+        message: jsonData.message || response.statusText,
+      };
+    }
+
+    return jsonData.data;
+  } catch (error) {
+    console.error("Error:", error);
+  }
+}
+
+export async function obtenerProductos() {
+  try {
+    const res = await fetch(`http://localhost:8000/api/productos/listar`, {
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    const jsonData = await res.json();
+    if (!res.ok) {
+      return {
+        error: true,
+        status: res.status,
+        message: jsonData.message || res.statusText,
+      };
+    }
+
+    return jsonData.data;
+  } catch (error) {
+    console.error("Error:", error);
+  }
+}
+
+export async function obtenerPresentaciones() {
+  try {
+    const response = await fetch(
+      "http://localhost:8000/api/presentaciones/listar",
+      {
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    const jsonData = await response.json();
+    if (!response.ok) {
+      return {
+        error: true,
+        status: response.status,
+        message: jsonData.message || response.statusText,
+      };
+    }
+
+    return jsonData.data;
+  } catch (error) {
+    console.error("Error:", error);
+  }
+}

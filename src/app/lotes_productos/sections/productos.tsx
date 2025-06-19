@@ -3,6 +3,9 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Swal from 'sweetalert2';
+import { obtenerProductos } from '@/lib/apis';
+import { useRouter } from 'next/navigation';
+
 
 interface Producto {
   id: number;
@@ -30,37 +33,38 @@ interface ProductosProps {
 }
 
 export default function Productos({ setBuscarProductos, buscarProductos, categoriaId, setProductoId, productoId, setProductos, productos, setEditarProducto, editarProducto, reload, verLotes, setVerLotes, crearProducto, setCrearProducto }: ProductosProps) {
-
+  const router = useRouter();
   const [productosFiltrados, setProductosFiltrados] = useState<Producto[]>([]);
-
   // Obtener productos de la API
   useEffect(() => {
-    const obtenerProductos = async () => {
+    const obtenerDatos = async () => {
       try {
-        const res = await fetch(`http://localhost:8000/api/productos/listar`, {
-          headers: {
-            'Content-Type': 'application/json',
+        const resultado = await obtenerProductos();
+        if (resultado.error) {
+          if (resultado.status === 401) {
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Sesión expirada. Inicie sesión para continuar.',
+              confirmButtonText: 'Aceptar'
+            }).then((result) => {
+              if (result.isConfirmed) {
+                router.push('/');
+              }
+            });
+          } else {
+            Swal.fire('Error', 'Hubo un error al listar los Productos', 'error');
           }
-        });
-
-        if (!res.ok) {
-          const errorData = await res.json(); // <-- leer detalle del error
-          throw new Error(errorData.message || res.statusText);
+          return;
         }
 
-        const jsondata = await res.json();
-        setProductos(jsondata.data);
+        setProductos(resultado);
       } catch (error) {
-        console.error('Error:', error);
-        Swal.fire({
-          icon: 'error',
-          title: 'Error',
-          text: 'Hubo un error al listar los productos',
-          confirmButtonText: 'Aceptar',
-        });
+        console.error("Error:", error);
       }
     };
-    obtenerProductos();
+
+    obtenerDatos();
   }, [reload]);
 
   useEffect(() => {

@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 interface User {
   user: string;
   email: string;
+  roles: number[];
 }
 
 interface Pedido {
@@ -54,8 +55,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const data = await res.json();
         setLoged({
           user: data[0].name,
-          email: data[0].email
+          email: data[0].email,
+          roles: data[0].roles
         });
+
       } catch (error) {
         console.error('Error al parsear JSON:', error);
       }

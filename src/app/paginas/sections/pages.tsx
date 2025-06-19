@@ -3,7 +3,6 @@ import Nosotros from "./nosotros/page";
 import Home from "./home/page";
 import Proveedores from "./proveedores/page";
 import Farmacovigilancia from "./farmacovigilancia/page";
-import Pedidos from "./pedidos";
 import Contacto from "./contacto/page";
 import { useState } from "react";
 
@@ -20,7 +19,6 @@ export default function Pages() {
               <li className={activePage === "nosotros" ? 'border-b-3 border-dorado' : ''}><button onClick={() => setActivePage('nosotros')}>Nosotros</button></li>
               <li className={activePage === "proveedores" ? 'border-b-3 border-dorado' : ''}><button onClick={() => setActivePage('proveedores')}>Proveedores</button></li>
               <li className={activePage === "farmacovigilancia" ? 'border-b-3 border-dorado' : ''}><button onClick={() => setActivePage('farmacovigilancia')}>Farmacovigilancia</button></li>
-              <li className={activePage === "pedidos" ? 'border-b-3 border-dorado' : ''}><button onClick={() => setActivePage('pedidos')}>Pedidos</button></li>
               <li className={activePage === "contacto" ? 'border-b-3 border-dorado' : ''}><button onClick={() => setActivePage('contacto')}>Contacto</button></li>
             </ul>
           </nav>
@@ -30,7 +28,6 @@ export default function Pages() {
           {activePage === "nosotros" && <Nosotros />}
           {activePage === "proveedores" && <Proveedores />}
           {activePage === "farmacovigilancia" && <Farmacovigilancia />}
-          {activePage === "pedidos" && <Pedidos />}
           {activePage === "contacto" && <Contacto />}
         </div>
       </div>

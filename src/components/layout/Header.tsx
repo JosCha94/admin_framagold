@@ -12,6 +12,8 @@ const Header = () => {
         <Link href="/categorias">Categorias</Link>
         <Link href="/presentaciones">Presentaciones</Link>
         <Link href="/lotes_productos">Productos_Lotes</Link>
+        <Link href="/entradas">Entradas</Link>
+        <Link href="/pedidos">Pedidos</Link>
       </div>
     </header>
   );

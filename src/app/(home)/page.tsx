@@ -15,7 +15,7 @@ export default function Page() {
 
   return (
     <section>
-      <div className="w-screen h-screen bg-white">
+      <div className="w-full h-screen flex items-center justify-center bg-white">
 
         <Login />
       </div>

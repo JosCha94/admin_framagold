@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import Swal from 'sweetalert2';
 
 
-
 export default function Login() {
   const { loged, setLoged } = useAuth();
   const [email, setEmail] = useState("joses@example.com");
@@ -25,20 +24,33 @@ export default function Login() {
         body: JSON.stringify({ email, password }),
       });
 
+      const data = await res.json();
       if (!res.ok) {
-        const errorData = await res.json(); // <-- leer detalle del error
-        throw new Error(errorData.message || res.statusText);
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: data.message || res.statusText,
+          confirmButtonText: 'Aceptar'
+        });
+        console.log("Error en la solicitud:", data);
+        return
       }
 
-      const data = await res.json();
+      console.log("Login exitoso:", data);
       setLoged({
         user: data.user.name,
-        email: data.user.email
+        email: data.user.email,
+        roles: data.user.roles
       });
-      Swal.fire('Exito', 'Login exitoso', 'success');
+      Swal.fire({
+        icon: 'success',
+        title: 'Éxito',
+        text: 'Login exitoso',
+        showConfirmButton: false,
+        timer: 2000
+      });
     } catch (err) {
-      console.error("Error al iniciar sesión:", err);
-      Swal.fire('Error', 'Hubo un error al hacer login, verifica tu email y contraseña', 'error');
+      console.error("Error:", err);
     }
   };
 
@@ -84,8 +96,9 @@ export default function Login() {
 
   return (
     <>
-      {loged == null ? (
-        <section className="pt-120 w-screen h-screen flex items-center justify-center">
+      <section className="w-fit h-fit ">
+        {loged == null ? (
+
           <div className="mx-auto w-300 flex flex-col gap-15">
             <h1 className="text-30 text-center">Inicia sesión para continuar</h1>
             <Input
@@ -104,11 +117,12 @@ export default function Login() {
             />
             <Button className="h-45" onClick={handleLogin}>Iniciar sesión</Button>
           </div>
-        </section>
-      ) : (
-        <Button className="h-45 absolute top-120 left-30" onClick={handleLogout}>Cerrar sesión</Button>
-      )
-      }
+
+        ) : (
+          <Button className="h-45" onClick={handleLogout}>Cerrar sesión</Button>
+        )
+        }
+      </section>
     </>
   );
 };
