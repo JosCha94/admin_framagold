@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import { obtenerCategorias } from '@/lib/apis';
 import Swal from 'sweetalert2';
 import { useRouter } from 'next/navigation';
+import { useAuth } from "@/context/AuthContext";
+
 interface Props {
   setActiva: React.Dispatch<React.SetStateAction<{ id: number; nombre: string; estado: number; }>>;
   reload?: number;
@@ -13,6 +15,8 @@ export default function ListarCategorias({ setActiva, reload }: Props) {
     nombre: string;
     estado: number;
   }
+
+  const { setLoged } = useAuth();
   const router = useRouter();
   const [data, setData] = useState<Item[]>([]);
 
@@ -30,6 +34,7 @@ export default function ListarCategorias({ setActiva, reload }: Props) {
               confirmButtonText: 'Aceptar'
             }).then((result) => {
               if (result.isConfirmed) {
+                setLoged(null);
                 router.push('/');
               }
             });
@@ -43,6 +48,7 @@ export default function ListarCategorias({ setActiva, reload }: Props) {
         setData(resultado);
       } catch (error) {
         console.error("Error:", error);
+        Swal.fire('Error', 'Ocurrió un error inesperado', 'error');
       }
     };
 

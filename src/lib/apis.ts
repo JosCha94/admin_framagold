@@ -104,3 +104,27 @@ export async function obtenerPresentaciones() {
     console.error("Error:", error);
   }
 }
+
+export async function obtenerMarcas() {
+  try {
+    const response = await fetch("http://localhost:8000/api/marcas/listar", {
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    const jsonData = await response.json();
+    if (!response.ok) {
+      return {
+        error: true,
+        status: response.status,
+        message: jsonData.message || response.statusText,
+      };
+    }
+
+    return jsonData.data;
+  } catch (error) {
+    console.error("Error:", error);
+  }
+}

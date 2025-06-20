@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useState } from "react";
 import Swal from 'sweetalert2';
 import { useRouter } from 'next/navigation';
+import { useAuth } from "@/context/AuthContext";
 
 interface Producto {
   id: number;
@@ -36,6 +37,8 @@ export default function EditarProducto({ productoId, productos, setReload }: Pro
     }
   }, [productoId, productos]);
 
+
+  const { setLoged } = useAuth();
   const router = useRouter();
 
   const handleGuardar = async ({ id, nombre, descripcion, estado }: Producto) => {
@@ -59,49 +62,45 @@ export default function EditarProducto({ productoId, productos, setReload }: Pro
           }),
         });
 
-        if (!response.ok) {
-          const errorData = await response.json(); // <-- leer detalle del error
-          throw new Error(errorData.message || response.statusText);
-        }
         const data = await response.json();
-        switch (data.status) {
-          case 1:
+        if (!response.ok) {
+          if (response.status === 401) {
             Swal.fire({
-              icon: 'success',
-              title: 'Éxito',
-              text: data.message,
-              timer: 2000,
-              showConfirmButton: false,
+              icon: 'error',
+              title: 'Error',
+              text: 'Sesión expirada. Inicie sesión para continuar.',
+              confirmButtonText: 'Aceptar'
+            }).then((result) => {
+              if (result.isConfirmed) {
+                setLoged(null);
+                router.push('/');
+              }
             });
-            setReload?.((prev) => prev + 1);
-            break;
-          case 1062:
-            Swal.fire('Error', 'Ya existe un producto con ese nombre.', 'error');
-            break;
-          default:
-            Swal.fire('Error', data.message, 'error');
-            break;
+            return;
+          }
+          if (response.status === 403) {
+            Swal.fire('Error', 'No tiene permisos para realizar esta acción.', 'error');
+            return;
+          }
+          if (data.code === '23000') {
+            Swal.fire('Error', 'Ya existe una producto con ese nombre.', 'error');
+            return;
+          }
+          throw new Error(data.message || response.statusText);
         }
+
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Éxito',
+          text: data.message,
+          timer: 2000,
+          showConfirmButton: false,
+        });
+        setReload?.((prev) => prev + 1);
       } catch (error) {
         console.error('Error:', error);
-        if (
-          typeof error === 'object' &&
-          error !== null &&
-          'message' in error &&
-          typeof (error as { message?: string }).message === 'string' &&
-          (error as { message?: string }).message?.includes('No autenticado')
-        ) {
-          Swal.fire({
-            icon: 'error',
-            title: 'Error',
-            text: 'Inicie session para continuar',
-            timer: 2000,
-            showConfirmButton: false,
-          });
-          router.push('/');
-        } else {
-          Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
-        }
+        Swal.fire('Error', 'Ocurrió un error inesperado', 'error');
       }
     };
     fetchData();

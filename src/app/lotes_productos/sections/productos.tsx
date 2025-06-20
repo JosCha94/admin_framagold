@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import Swal from 'sweetalert2';
 import { obtenerProductos } from '@/lib/apis';
 import { useRouter } from 'next/navigation';
-
+import { useAuth } from "@/context/AuthContext";
 
 interface Producto {
   id: number;
@@ -33,6 +33,9 @@ interface ProductosProps {
 }
 
 export default function Productos({ setBuscarProductos, buscarProductos, categoriaId, setProductoId, productoId, setProductos, productos, setEditarProducto, editarProducto, reload, verLotes, setVerLotes, crearProducto, setCrearProducto }: ProductosProps) {
+
+
+  const { setLoged } = useAuth();
   const router = useRouter();
   const [productosFiltrados, setProductosFiltrados] = useState<Producto[]>([]);
   // Obtener productos de la API
@@ -49,11 +52,13 @@ export default function Productos({ setBuscarProductos, buscarProductos, categor
               confirmButtonText: 'Aceptar'
             }).then((result) => {
               if (result.isConfirmed) {
+                setLoged(null);
                 router.push('/');
               }
             });
           } else {
-            Swal.fire('Error', 'Hubo un error al listar los Productos', 'error');
+            Swal.fire('Error', 'Hubo un error al listar los productos.', 'error');
+            console.error(`Error ${resultado.status}: ${resultado.message}`);
           }
           return;
         }
@@ -61,6 +66,7 @@ export default function Productos({ setBuscarProductos, buscarProductos, categor
         setProductos(resultado);
       } catch (error) {
         console.error("Error:", error);
+        Swal.fire('Error', 'Ocurrió un error inesperado', 'error');
       }
     };
 

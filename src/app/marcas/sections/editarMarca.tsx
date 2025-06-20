@@ -4,7 +4,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Button } from "@/components/ui/button";
 import Swal from 'sweetalert2';
 import { useRouter } from 'next/navigation';
-
+import { useAuth } from "@/context/AuthContext";
 
 interface Props {
   activa: { id: number; nombre: string; estado: number };
@@ -13,20 +13,22 @@ interface Props {
 
 }
 
-export default function EditarPresentacion({ activa, setActiva, setReload }: Props) {
+export default function EditarMarca({ activa, setActiva, setReload }: Props) {
 
-  interface Presentacion {
+  interface Marca {
     id: number;
-    presentacion: string;
+    marca: string;
     estado: number;
   }
+
+  const { setLoged } = useAuth();
   const router = useRouter();
-  const handleGuardar = async ({ id, presentacion, estado }: Presentacion) => {
+  const handleGuardar = async ({ id, marca, estado }: Marca) => {
 
     const fetchData = async () => {
       try {
 
-        const response = await fetch('http://localhost:8000/api/presentaciones/editar', {
+        const response = await fetch('http://localhost:8000/api/marcas/editar', {
           method: 'PUT',
           credentials: 'include',
           headers: {
@@ -34,60 +36,53 @@ export default function EditarPresentacion({ activa, setActiva, setReload }: Pro
           },
           body: JSON.stringify({
             id: id,
-            presentacion: presentacion,
+            marca: marca,
             estado: estado,
           }),
         });
 
-        if (!response.ok) {
-          const errorData = await response.json(); // <-- leer detalle del error
-          throw new Error(errorData.message || response.statusText);
-        }
-
         const data = await response.json();
-
-        switch (data.status) {
-          case 1:
+        if (!response.ok) {
+          if (response.status === 401) {
             Swal.fire({
-              icon: 'success',
-              title: 'Éxito',
-              text: data.message,
-              timer: 3000,
-              showConfirmButton: false,
+              icon: 'error',
+              title: 'Error',
+              text: 'Sesión expirada. Inicie sesión para continuar.',
+              confirmButtonText: 'Aceptar'
+            }).then((result) => {
+              if (result.isConfirmed) {
+                setLoged(null);
+                router.push('/');
+              }
             });
-            setReload?.((prev) => prev + 1);
-            setTimeout(() => {
-              setActiva({ id: 0, nombre: "", estado: 0 });
-            }, 5000);
-            break;
-          case 1062:
-            Swal.fire('Error', 'Ya existe un presentación con ese nombre.', 'error');
-            break;
-          default:
-            Swal.fire('Error', data.message, 'error');
-            break;
+            return;
+          }
+          if (response.status === 403) {
+            Swal.fire('Error', 'No tiene permisos para realizar esta acción.', 'error');
+            return;
+          }
+          if (data.code === '23000') {
+            Swal.fire('Error', 'Ya existe una marca con ese nombre.', 'error');
+            return;
+          }
+          throw new Error(data.message || response.statusText);
         }
+
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Éxito',
+          text: data.message,
+          timer: 3000,
+          showConfirmButton: false,
+        });
+        setReload?.((prev) => prev + 1);
+        setTimeout(() => {
+          setActiva({ id: 0, nombre: "", estado: 0 });
+        }, 5000);
       } catch (error) {
         console.error('Error:', error);
-        if (
-          typeof error === 'object' &&
-          error !== null &&
-          'message' in error &&
-          typeof (error as { message?: string }).message === 'string' &&
-          (error as { message?: string }).message?.includes('No autenticado')
-        ) {
-          Swal.fire({
-            icon: 'error',
-            title: 'Error',
-            text: 'Inicie session para continuar',
-            timer: 2000,
-            showConfirmButton: false,
-          });
-          router.push('/');
-        } else {
-          Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
-        }
-
+        Swal.fire('Error', 'Ocurrió un error inesperado', 'error');
       }
     };
     fetchData();
@@ -98,7 +93,7 @@ export default function EditarPresentacion({ activa, setActiva, setReload }: Pro
 
     activa.id !== 0 ? (
       <>
-        <h2 className="md:pl-150 flex md:justify-start justify-center">Editar Presentación</h2>
+        <h2 className="md:pl-150 flex md:justify-start justify-center">Editar Marca</h2>
         <Input
           className="h-30 mt-25"
           type="text"
@@ -125,7 +120,7 @@ export default function EditarPresentacion({ activa, setActiva, setReload }: Pro
           variant="boton"
           size="boton"
           className="mt-20"
-          onClick={() => handleGuardar({ id: activa.id, presentacion: activa.nombre, estado: activa.estado })} >
+          onClick={() => handleGuardar({ id: activa.id, marca: activa.nombre, estado: activa.estado })} >
           Guardar Cambios
         </Button>
       </>

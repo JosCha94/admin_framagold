@@ -60,7 +60,7 @@ export default function PageLotesProductos() {
   return (
     <>
       <section className="container py-30 min-h-screen max-h-auto">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-5 ">
+        <div className="grid grid-cols-1 gap-15 md:grid-cols-5 ">
           <div className={`${editarProducto != false ? "col-span-3" : crearProducto != false ? "col-span-3" : "col-span-5"}`}>
             <Categorias
               setCategoriaId={setCategoriaId}

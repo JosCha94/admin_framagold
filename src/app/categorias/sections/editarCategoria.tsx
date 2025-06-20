@@ -4,6 +4,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Button } from "@/components/ui/button";
 import Swal from 'sweetalert2';
 import { useRouter } from 'next/navigation';
+import { useAuth } from "@/context/AuthContext";
 
 interface Props {
   activa: { id: number; nombre: string; estado: number };
@@ -20,6 +21,7 @@ export default function EditarCategoria({ activa, setActiva, setReload }: Props)
     estado: number;
   }
 
+  const { setLoged } = useAuth();
   const handleGuardar = async ({ id, categoria, estado }: Categoria) => {
 
     const fetchData = async () => {
@@ -48,27 +50,18 @@ export default function EditarCategoria({ activa, setActiva, setReload }: Props)
               confirmButtonText: 'Aceptar'
             }).then((result) => {
               if (result.isConfirmed) {
+                setLoged(null);
                 router.push('/');
               }
             });
             return;
           }
           if (response.status === 403) {
-            Swal.fire({
-              icon: 'error',
-              title: 'Error',
-              text: 'No tiene permisos para realizar esta acción.',
-              confirmButtonText: 'Aceptar'
-            });
+            Swal.fire('Error', 'No tiene permisos para realizar esta acción.', 'error');
             return;
           }
           if (data.code === '23000') {
-            Swal.fire({
-              icon: 'error',
-              title: 'Error',
-              text: 'Ya existe una categoria con ese nombre.',
-              confirmButtonText: 'Aceptar'
-            });
+            Swal.fire('Error', 'Ya existe una categoria con ese nombre.', 'error');
             return;
           }
           throw new Error(data.message || response.statusText);
@@ -87,6 +80,7 @@ export default function EditarCategoria({ activa, setActiva, setReload }: Props)
         }, 5000);
       } catch (error) {
         console.error('Error:', error);
+        Swal.fire('Error', 'Ocurrió un error inesperado', 'error');
       }
     };
     fetchData();

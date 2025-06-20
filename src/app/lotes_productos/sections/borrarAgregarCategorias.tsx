@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 import {
   Select,
   SelectContent,
@@ -32,6 +33,8 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
     setCat(categoriasProducto);
   }, [productoId, productos]);
 
+  const { setLoged } = useAuth();
+
   const handleEliminar = async (id_Categoria: number, id_Producto: number) => {
     try {
       const response = await fetch("http://localhost:8000/api/categoriasProductos/delete", {
@@ -46,12 +49,29 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
         }),
       });
 
-
-      if (!response.ok) {
-        const errorData = await response.json(); // <-- leer detalle del error
-        throw new Error(errorData.message || response.statusText);
-      }
       const data = await response.json();
+      if (!response.ok) {
+        if (response.status === 401) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Sesión expirada. Inicie sesión para continuar.',
+            confirmButtonText: 'Aceptar'
+          }).then((result) => {
+            if (result.isConfirmed) {
+              setLoged(null);
+              router.push('/');
+            }
+          });
+          return;
+        }
+        if (response.status === 403) {
+          Swal.fire('Error', 'No tiene permisos para realizar esta acción.', 'error');
+          return;
+        }
+        throw new Error(data.message || response.statusText);
+      }
+
 
       // Actualiza el estado después de eliminar
       setCat((prevData) => prevData.filter((item) => item.id_Categoria !== id_Categoria));
@@ -65,24 +85,7 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
       });
     } catch (error) {
       console.error('Error:', error);
-      if (
-        typeof error === 'object' &&
-        error !== null &&
-        'message' in error &&
-        typeof (error as { message?: string }).message === 'string' &&
-        (error as { message?: string }).message?.includes('No autenticado')
-      ) {
-        Swal.fire({
-          icon: 'error',
-          title: 'Error',
-          text: 'Inicie session para continuar',
-          timer: 2000,
-          showConfirmButton: false,
-        });
-        router.push('/');
-      } else {
-        Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
-      }
+      Swal.fire('Error', 'Ocurrió un error inesperado', 'error');
     };
   };
 
@@ -100,55 +103,47 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
         }),
       });
 
-
-      if (!response.ok) {
-        const errorData = await response.json(); // <-- leer detalle del error
-        throw new Error(errorData.message || response.statusText);
-      }
       const data = await response.json();
+      if (!response.ok) {
+        if (response.status === 401) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Sesión expirada. Inicie sesión para continuar.',
+            confirmButtonText: 'Aceptar'
+          }).then((result) => {
+            if (result.isConfirmed) {
+              setLoged(null);
+              router.push('/');
+            }
+          });
+          return;
+        }
+        if (response.status === 403) {
+          Swal.fire('Error', 'No tiene permisos para realizar esta acción.', 'error');
+          return;
+        }
+        if (data.code === '23000') {
+          Swal.fire('Error', 'Ya esta este producto asignado a esa categoria.', 'error');
+          return;
+        }
+        throw new Error(data.message || response.statusText);
+      }
 
       // Actualiza el estado después de agregar
-
-      switch (data.status) {
-        case 1:
-          Swal.fire({
-            icon: 'success',
-            title: 'Éxito',
-            text: data.message,
-            timer: 2000,
-            showConfirmButton: false,
-          });
-          setCat((prevData) => [...prevData, { id_Categoria }]);
-          setSelectCategoria('');
-          setReload?.((prev) => prev + 1);
-          break;
-        case 1062:
-          Swal.fire('Error', 'Ya esta este producto asignado a esa categoria.', 'error');
-          break;
-        default:
-          Swal.fire('Error', data.message, 'error');
-          break;
-      }
+      Swal.fire({
+        icon: 'success',
+        title: 'Éxito',
+        text: data.message,
+        timer: 2000,
+        showConfirmButton: false,
+      });
+      setCat((prevData) => [...prevData, { id_Categoria }]);
+      setSelectCategoria('');
+      setReload?.((prev) => prev + 1);
     } catch (error) {
       console.error('Error:', error);
-      if (
-        typeof error === 'object' &&
-        error !== null &&
-        'message' in error &&
-        typeof (error as { message?: string }).message === 'string' &&
-        (error as { message?: string }).message?.includes('No autenticado')
-      ) {
-        Swal.fire({
-          icon: 'error',
-          title: 'Error',
-          text: 'Inicie session para continuar',
-          timer: 2000,
-          showConfirmButton: false,
-        });
-        router.push('/');
-      } else {
-        Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
-      }
+      Swal.fire('Error', 'Ocurrió un error inesperado.', 'error');
     }
   };
 

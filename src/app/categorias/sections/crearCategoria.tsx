@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input'
 import { useState } from 'react';
 import Swal from 'sweetalert2';
 import { useRouter } from 'next/navigation';
+import { useAuth } from "@/context/AuthContext";
 
 interface Props {
   setReload?: React.Dispatch<React.SetStateAction<number>>;
@@ -13,6 +14,7 @@ interface Props {
 export default function CrearCategoria({ setReload }: Props) {
   const [categoria, setCategoria] = useState<string | null>(null);
 
+  const { setLoged } = useAuth();
   const router = useRouter();
   interface Categoria {
     categoria: string;
@@ -44,27 +46,18 @@ export default function CrearCategoria({ setReload }: Props) {
               confirmButtonText: 'Aceptar'
             }).then((result) => {
               if (result.isConfirmed) {
+                setLoged(null);
                 router.push('/');
               }
             });
             return;
           }
           if (response.status === 403) {
-            Swal.fire({
-              icon: 'error',
-              title: 'Error',
-              text: 'No tiene permisos para realizar esta acción.',
-              confirmButtonText: 'Aceptar'
-            });
+            Swal.fire('Error', 'No tiene permisos para realizar esta acción.', 'error');
             return;
           }
           if (data.code === '23000') {
-            Swal.fire({
-              icon: 'error',
-              title: 'Error',
-              text: 'Ya existe una categoria con ese nombre.',
-              confirmButtonText: 'Aceptar'
-            });
+            Swal.fire('Error', 'Ya existe una categoria con ese nombre.', 'error');
             return;
           }
           throw new Error(data.message || response.statusText);
@@ -78,15 +71,11 @@ export default function CrearCategoria({ setReload }: Props) {
           timer: 2000,
           showConfirmButton: false,
         });
+        setCategoria(null);
         setReload?.((prev) => prev + 1);
       } catch (error) {
         console.error('Error:', error);
-        Swal.fire({
-          icon: 'error',
-          title: 'Error',
-          text: 'Ocurrió un error inesperado.',
-          confirmButtonText: 'Aceptar'
-        });
+        Swal.fire('Error', 'Ocurrió un error inesperado', 'error');
       }
     };
     fetchData();
@@ -106,6 +95,7 @@ export default function CrearCategoria({ setReload }: Props) {
           placeholder='Nombre de la categoria'
           className='w-300 mt-30 h-30'
           onChange={(e) => setCategoria(e.target.value)}
+          value={categoria || ''}
           required />
         <Button
           variant="boton"

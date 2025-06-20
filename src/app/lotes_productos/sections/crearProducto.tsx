@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import Swal from 'sweetalert2';
+import { useAuth } from "@/context/AuthContext";
 
 interface Props {
   setReload?: React.Dispatch<React.SetStateAction<number>>;
@@ -27,6 +28,7 @@ export default function CrearProducto({ setReload, categorias }: Props) {
     categoria: 0,
   });
 
+  const { setLoged } = useAuth();
   const router = useRouter();
 
   interface Producto {
@@ -54,47 +56,43 @@ export default function CrearProducto({ setReload, categorias }: Props) {
 
         const data = await response.json();
         if (!response.ok) {
+          if (response.status === 401) {
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Sesión expirada. Inicie sesión para continuar.',
+              confirmButtonText: 'Aceptar'
+            }).then((result) => {
+              if (result.isConfirmed) {
+                setLoged(null);
+                router.push('/');
+              }
+            });
+            return;
+          }
+          if (response.status === 403) {
+            Swal.fire('Error', 'No tiene permisos para realizar esta acción.', 'error');
+            return;
+          }
+          if (data.code === '23000') {
+            Swal.fire('Error', 'Ya existe un producto con ese nombre.', 'error');
+            return;
+          }
           throw new Error(data.message || response.statusText);
         }
 
-        switch (data.status) {
-          case 1:
-            Swal.fire({
-              icon: 'success',
-              title: 'Éxito',
-              text: data.message,
-              timer: 2000,
-              showConfirmButton: false,
-            });
-            setReload?.((prev) => prev + 1);
-            break;
-          case 1062:
-            Swal.fire('Error', 'Ya existe un producto con ese nombre.', 'error');
-            break;
-          default:
-            Swal.fire('Error', data.message, 'error');
-            break;
-        }
+        Swal.fire({
+          icon: 'success',
+          title: 'Éxito',
+          text: data.message,
+          timer: 2000,
+          showConfirmButton: false,
+        });
+        setItem({ nombre: '', descripcion: '', categoria: 0 });
+        setReload?.((prev) => prev + 1);
       } catch (error) {
         console.error('Error:', error);
-        if (
-          typeof error === 'object' &&
-          error !== null &&
-          'message' in error &&
-          typeof (error as { message?: string }).message === 'string' &&
-          (error as { message?: string }).message?.includes('No autenticado')
-        ) {
-          Swal.fire({
-            icon: 'error',
-            title: 'Error',
-            text: 'Inicie session para continuar',
-            timer: 2000,
-            showConfirmButton: false,
-          });
-          router.push('/');
-        } else {
-          Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
-        }
+        Swal.fire('Error', 'Ocurrió un error inesperado', 'error');
       }
     };
 
@@ -109,23 +107,26 @@ export default function CrearProducto({ setReload, categorias }: Props) {
       }}
     >
       <h2>Crear Producto</h2>
-      <div className='w-full flex justify-between items-end'>
+      <div className='w-full grid md:grid-cols-2 grid-cols-1 gap-10 justify-between items-end'>
         <Input
           placeholder='Nombre del producto'
-          className='w-300 mt-30 h-30'
+          className='w-full mt-10 h-30'
           onChange={(e) => setItem({ ...item, nombre: e.target.value })}
+          value={item.nombre}
           required />
         <Textarea
           placeholder='Descripcion del producto'
-          className='w-300 mt-30 h-30'
+          className='w-full mt-10 h-30'
           onChange={(e) => setItem({ ...item, descripcion: e.target.value })}
+          value={item.descripcion}
           required />
 
         <Select
           onValueChange={(value) => setItem({ ...item, categoria: Number(value) })}
+          value={item.categoria === 0 ? '' : String(item.categoria)}
           required
         >
-          <SelectTrigger className="w-180 h-30">
+          <SelectTrigger className="w-full h-30">
             <SelectValue placeholder="Categorias" />
           </SelectTrigger>
           <SelectContent>

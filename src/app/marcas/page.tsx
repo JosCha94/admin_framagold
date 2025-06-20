@@ -1,4 +1,4 @@
-import PageCategorias from "./sections/page";
+import PageMarcas from "./sections/page";
 import type { Metadata } from "next";
 export const generateMetadata = (): Metadata => {
   const pageTitle = "Admin Categorias - Farmagold";
@@ -11,7 +11,7 @@ export const generateMetadata = (): Metadata => {
 };
 export default function Page() {
   return (
-    <PageCategorias />
+    <PageMarcas />
   );
 }
 

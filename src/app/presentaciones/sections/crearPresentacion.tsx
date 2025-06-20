@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input'
 import { useState } from 'react';
 import Swal from 'sweetalert2';
 import { useRouter } from 'next/navigation';
+import { useAuth } from "@/context/AuthContext";
 
 interface Props {
   setReload?: React.Dispatch<React.SetStateAction<number>>;
@@ -14,6 +15,8 @@ export default function CrearPresentacion({ setReload }: Props) {
   interface Presentacion {
     presentacion: string;
   }
+
+  const { setLoged } = useAuth();
   const router = useRouter();
   const handleGuardar = async ({ presentacion }: Presentacion) => {
 
@@ -41,27 +44,18 @@ export default function CrearPresentacion({ setReload }: Props) {
               confirmButtonText: 'Aceptar'
             }).then((result) => {
               if (result.isConfirmed) {
+                setLoged(null);
                 router.push('/');
               }
             });
             return;
           }
           if (response.status === 403) {
-            Swal.fire({
-              icon: 'error',
-              title: 'Error',
-              text: 'No tiene permisos para realizar esta acción.',
-              confirmButtonText: 'Aceptar'
-            });
+            Swal.fire('Error', 'No tiene permisos para realizar esta acción.', 'error');
             return;
           }
           if (data.code === '23000') {
-            Swal.fire({
-              icon: 'error',
-              title: 'Error',
-              text: 'Ya existe una presentación con ese nombre.',
-              confirmButtonText: 'Aceptar'
-            });
+            Swal.fire('Error', 'Ya existe una presentación con ese nombre.', 'error');
             return;
           }
           throw new Error(data.message || response.statusText);
@@ -75,15 +69,11 @@ export default function CrearPresentacion({ setReload }: Props) {
           timer: 2000,
           showConfirmButton: false,
         });
+        setPresentacion(null);
         setReload?.((prev) => prev + 1);
       } catch (error) {
         console.error('Error:', error);
-        Swal.fire({
-          icon: 'error',
-          title: 'Error',
-          text: 'Ocurrió un error inesperado.',
-          confirmButtonText: 'Aceptar'
-        });
+        Swal.fire('Error', 'Ocurrió un error inesperado', 'error');
       }
     };
     fetchData();
@@ -103,6 +93,7 @@ export default function CrearPresentacion({ setReload }: Props) {
           placeholder='Nombre de la presentación'
           className='w-300 mt-30 h-30'
           onChange={(e) => setPresentacion(e.target.value)}
+          value={presentacion || ''}
           required />
         <Button
           variant="boton"
