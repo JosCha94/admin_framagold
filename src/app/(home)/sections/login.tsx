@@ -36,7 +36,7 @@ export default function Login() {
         return
       }
 
-      console.log("Login exitoso:", data);
+      // console.log("Login exitoso:", data);
       setLoged({
         user: data.user.name,
         email: data.user.email,
@@ -51,6 +51,7 @@ export default function Login() {
       });
     } catch (err) {
       console.error("Error:", err);
+      Swal.fire('Error', 'Hubo un error al hacer login, verifica tu email y contraseña', 'error');
     }
   };
 

@@ -29,8 +29,7 @@ export async function getPageData(page: string) {
 
 export async function obtenerCategorias() {
   try {
-    const response = await fetch(
-      "http://localhost:8000/api/categorias/listar",
+    const response = await fetch("http://localhost:8000/api/categorias/listar",
       {
         credentials: "include",
         headers: {
