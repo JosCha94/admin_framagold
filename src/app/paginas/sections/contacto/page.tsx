@@ -7,6 +7,8 @@ import ContactoRedes from './sections/contacto-redes';
 import { getPageData } from '@/lib/apis';
 import Swal from 'sweetalert2';
 import { useRouter } from 'next/navigation';
+import { useAuth } from "@/context/AuthContext";
+import { savePage } from '@/lib/apis';
 
 
 export default function Contacto() {
@@ -14,6 +16,7 @@ export default function Contacto() {
   const [dataOriginal, setDataOriginal] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | { ico: string; txt: string; link: string; tipo: string }[] | null }>({});
 
   const router = useRouter();
+  const { setLoged } = useAuth();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -42,53 +45,51 @@ export default function Contacto() {
 
   const handleGuardar = async () => {
     try {
-      const response = await fetch('http://localhost:8000/api/pages/register', {
-        method: 'POST', // Cambia a 'PUT' o 'PATCH' si estás actualizando datos
-        credentials: "include",
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          page: "contacto",
-          content: formData,
-          content_o: dataOriginal
-        })
-      });
 
-      if (!response.ok) {
-        const errorData = await response.json(); // <-- leer detalle del error
-        throw new Error(errorData.message || response.statusText);
+      const resultado = await savePage({ p_page: "contacto", p_content: formData, p_content_o: dataOriginal });
+      if (resultado?.error) {
+        if (resultado?.status === 401) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Sesión expirada. Inicie sesión para continuar.',
+            confirmButtonText: 'Aceptar'
+          }).then((result) => {
+            if (result.isConfirmed) {
+              setLoged(null);
+              router.push('/');
+            }
+          });
+          return;
+        }
+        if (resultado.status === 403) {
+          Swal.fire('Error', 'No tiene permisos para realizar esta acción.', 'error');
+          return;
+        }
+        Swal.fire('Error', 'Hubo un error en el servidor', 'error');
+        console.error(`Error ${resultado.status}: ${resultado.message}`);
+        return;
       }
 
-      const data = await response.json();
-      // console.log('Datos guardados con éxito:', data);
-      Swal.fire({
-        icon: 'success',
-        title: 'Éxito',
-        text: data.message,
-        timer: 2000,
-        showConfirmButton: false,
-      });
-    } catch (error) {
-      console.error('Error:', error);
-      if (
-        typeof error === 'object' &&
-        error !== null &&
-        'message' in error &&
-        typeof (error as { message?: string }).message === 'string' &&
-        (error as { message?: string }).message?.includes('No autenticado')
-      ) {
+
+      if (resultado?.success == true) {
         Swal.fire({
-          icon: 'error',
-          title: 'Error',
-          text: 'Inicie session para continuar',
+          icon: 'success',
+          title: 'Éxito',
+          text: resultado?.message,
           timer: 2000,
           showConfirmButton: false,
         });
-        router.push('/');
       } else {
-        Swal.fire('Error', 'Hubo un error al guardar los datos', 'error');
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: resultado?.message,
+        });
       }
+    } catch (error) {
+      console.error('Error:', error);
+      Swal.fire('Error', 'Hubo un error en el servidor', 'error');
     }
   };
 

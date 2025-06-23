@@ -29,7 +29,8 @@ export async function getPageData(page: string) {
 
 export async function obtenerCategorias() {
   try {
-    const response = await fetch("http://localhost:8000/api/categorias/listar",
+    const response = await fetch(
+      "http://localhost:8000/api/categorias/listar",
       {
         credentials: "include",
         headers: {
@@ -123,6 +124,59 @@ export async function obtenerMarcas() {
     }
 
     return jsonData.data;
+  } catch (error) {
+    console.error("Error:", error);
+  }
+}
+
+interface pageProps {
+  p_page: string;
+  p_content: {
+    [key: string]:
+      | string
+      | string[]
+      | { img: string; txt: string }[]
+      | { ico: string; txt: string; link: string; tipo: string }[]
+      | null;
+  };
+  p_content_o: {
+    [key: string]:
+      | string
+      | string[]
+      | { img: string; txt: string }[]
+      | { ico: string; txt: string; link: string; tipo: string }[]
+      | null;
+  };
+}
+
+export async function savePage({ p_page, p_content, p_content_o }: pageProps) {
+  try {
+    const response = await fetch("http://localhost:8000/api/pages/register", {
+      method: "POST", // Cambia a 'PUT' o 'PATCH' si estás actualizando datos
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        page: p_page,
+        content: p_content,
+        content_o: p_content_o,
+      }),
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      return {
+        error: true,
+        status: response.status,
+        message: data.message || response.statusText,
+      };
+    }
+
+    return {
+      success: data.success,
+      message: data.message,
+    };
   } catch (error) {
     console.error("Error:", error);
   }
