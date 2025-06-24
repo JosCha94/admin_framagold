@@ -52,7 +52,7 @@ export default function EditarCategoria({ activa, setActiva, setReload }: Props)
           throw {
             status: response.status,
             message: data.message || response.statusText,
-            code: data.code
+            code: data.code || null,
           };
         }
 

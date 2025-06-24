@@ -19,7 +19,11 @@ interface Entrada {
   updated_at: string;
 }
 
-
+interface CustomError {
+  status?: number;
+  message?: string;
+  code?: string;
+}
 export default function ListarEntradas({ setActiva, reload }: Props) {
 
   const [data, setData] = useState<Entrada[]>([]);
@@ -37,29 +41,38 @@ export default function ListarEntradas({ setActiva, reload }: Props) {
         });
 
         const jsonData = await response.json();
+
         if (!response.ok) {
-          if (response.status === 401) {
-            Swal.fire({
-              icon: 'error',
-              title: 'Error',
-              text: 'Sesión expirada. Inicie sesión para continuar.',
-              confirmButtonText: 'Aceptar'
-            }).then((result) => {
-              if (result.isConfirmed) {
-                router.push('/');
-              }
-            });
-          } else {
-            Swal.fire('Error', 'Hubo un error al listar las entradas', 'error');
-          }
-          throw new Error(jsonData.message || response.statusText);
+          throw {
+            status: response.status,
+            message: jsonData.message || response.statusText,
+            code: jsonData.code || null,
+          };
         }
 
         setData(jsonData.data);
+
       } catch (error) {
         console.error('Error:', error);
+        const err = error as CustomError;
+
+        if (err.status === 401) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Sesión expirada. Inicie sesión para continuar.',
+            confirmButtonText: 'Aceptar'
+          }).then((result) => {
+            if (result.isConfirmed) {
+              router.push('/');
+            }
+          });
+        } else {
+          Swal.fire('Error', 'Ocurrió un error inesperado', 'error');
+        }
       }
     };
+
 
     fetchData();
   }, [reload]);
