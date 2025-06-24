@@ -19,7 +19,11 @@ interface Props {
   productos: { id: number, nombre: string, descripcion: string, estado: number, categoria: number }[];
   setReload?: React.Dispatch<React.SetStateAction<number>>;
 }
-
+interface CustomError {
+  status?: number;
+  message?: string;
+  code?: string;
+}
 export default function BorrarAgregarCategorias({ categorias, productoId, productos, setReload }: Props) {
   const [cat, setCat] = useState<{ id_Categoria: number }[]>([]);
   const [selectCategoria, setSelectCategoria] = useState('');
@@ -45,37 +49,24 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
         },
         body: JSON.stringify({
           categoria: id_Categoria,
-          producto: id_Producto
+          producto: id_Producto,
         }),
       });
 
       const data = await response.json();
-      if (!response.ok) {
-        if (response.status === 401) {
-          Swal.fire({
-            icon: 'error',
-            title: 'Error',
-            text: 'Sesión expirada. Inicie sesión para continuar.',
-            confirmButtonText: 'Aceptar'
-          }).then((result) => {
-            if (result.isConfirmed) {
-              setLoged(null);
-              router.push('/');
-            }
-          });
-          return;
-        }
-        if (response.status === 403) {
-          Swal.fire('Error', 'No tiene permisos para realizar esta acción.', 'error');
-          return;
-        }
-        throw new Error(data.message || response.statusText);
-      }
 
+      if (!response.ok) {
+        throw {
+          status: response.status,
+          message: data?.message || response.statusText,
+          code: data?.code || undefined,
+        } satisfies CustomError;
+      }
 
       // Actualiza el estado después de eliminar
       setCat((prevData) => prevData.filter((item) => item.id_Categoria !== id_Categoria));
       setReload?.((prev) => prev + 1);
+
       Swal.fire({
         icon: 'success',
         title: 'Éxito',
@@ -83,11 +74,35 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
         timer: 2000,
         showConfirmButton: false,
       });
+
     } catch (error) {
       console.error('Error:', error);
-      Swal.fire('Error', 'Ocurrió un error inesperado', 'error');
-    };
+      const err = error as CustomError;
+
+      if (err?.status === 401) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Sesión expirada. Inicie sesión para continuar.',
+          confirmButtonText: 'Aceptar'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            setLoged(null);
+            router.push('/');
+          }
+        });
+        return;
+      }
+
+      if (err?.status === 403) {
+        Swal.fire('Error', 'No tiene permisos para realizar esta acción.', 'error');
+        return;
+      }
+
+      Swal.fire('Error', err?.message || 'Ocurrió un error inesperado', 'error');
+    }
   };
+
 
   const handleAgregar = async (id_Categoria: number, id_Producto: number) => {
     try {
@@ -99,35 +114,18 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
         },
         body: JSON.stringify({
           categoria: id_Categoria,
-          producto: id_Producto
+          producto: id_Producto,
         }),
       });
 
       const data = await response.json();
+
       if (!response.ok) {
-        if (response.status === 401) {
-          Swal.fire({
-            icon: 'error',
-            title: 'Error',
-            text: 'Sesión expirada. Inicie sesión para continuar.',
-            confirmButtonText: 'Aceptar'
-          }).then((result) => {
-            if (result.isConfirmed) {
-              setLoged(null);
-              router.push('/');
-            }
-          });
-          return;
-        }
-        if (response.status === 403) {
-          Swal.fire('Error', 'No tiene permisos para realizar esta acción.', 'error');
-          return;
-        }
-        if (data.code === '23000') {
-          Swal.fire('Error', 'Ya esta este producto asignado a esa categoria.', 'error');
-          return;
-        }
-        throw new Error(data.message || response.statusText);
+        throw {
+          status: response.status,
+          message: data?.message || response.statusText,
+          code: data?.code,
+        } satisfies CustomError;
       }
 
       // Actualiza el estado después de agregar
@@ -138,14 +136,44 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
         timer: 2000,
         showConfirmButton: false,
       });
+
       setCat((prevData) => [...prevData, { id_Categoria }]);
       setSelectCategoria('');
       setReload?.((prev) => prev + 1);
+
     } catch (error) {
       console.error('Error:', error);
-      Swal.fire('Error', 'Ocurrió un error inesperado.', 'error');
+      const err = error as CustomError;
+
+      if (err?.status === 401) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Sesión expirada. Inicie sesión para continuar.',
+          confirmButtonText: 'Aceptar'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            setLoged(null);
+            router.push('/');
+          }
+        });
+        return;
+      }
+
+      if (err?.status === 403) {
+        Swal.fire('Error', 'No tiene permisos para realizar esta acción.', 'error');
+        return;
+      }
+
+      if (err?.code === '23000') {
+        Swal.fire('Error', 'Ya está este producto asignado a esa categoría.', 'error');
+        return;
+      }
+
+      Swal.fire('Error', err?.message || 'Ocurrió un error inesperado.', 'error');
     }
   };
+
 
   return (
     <>

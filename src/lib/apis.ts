@@ -28,105 +28,83 @@ export async function getPageData(page: string) {
 }
 
 export async function obtenerCategorias() {
-  try {
-    const response = await fetch(
-      "http://localhost:8000/api/categorias/listar",
-      {
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
+  const response = await fetch("http://localhost:8000/api/categorias/listar", {
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+  });
 
-    const jsonData = await response.json();
-    if (!response.ok) {
-      return {
-        error: true,
-        status: response.status,
-        message: jsonData.message || response.statusText,
-      };
-    }
+  const jsonData = await response.json();
 
-    return jsonData.data;
-  } catch (error) {
-    console.error("Error:", error);
+  if (!response.ok) {
+    throw {
+      status: response.status,
+      message: jsonData.message || response.statusText,
+    };
   }
+
+  return jsonData.data;
 }
 
 export async function obtenerProductos() {
-  try {
-    const res = await fetch(`http://localhost:8000/api/productos/listar`, {
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
+  const response = await fetch(`http://localhost:8000/api/productos/listar`, {
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+  const jsonData = await response.json();
 
-    const jsonData = await res.json();
-    if (!res.ok) {
-      return {
-        error: true,
-        status: res.status,
-        message: jsonData.message || res.statusText,
-      };
-    }
-
-    return jsonData.data;
-  } catch (error) {
-    console.error("Error:", error);
+  if (!response.ok) {
+    throw {
+      status: response.status,
+      message: jsonData.message || response.statusText,
+    };
   }
+
+  return jsonData.data;
 }
 
 export async function obtenerPresentaciones() {
-  try {
-    const response = await fetch(
-      "http://localhost:8000/api/presentaciones/listar",
-      {
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-
-    const jsonData = await response.json();
-    if (!response.ok) {
-      return {
-        error: true,
-        status: response.status,
-        message: jsonData.message || response.statusText,
-      };
-    }
-
-    return jsonData.data;
-  } catch (error) {
-    console.error("Error:", error);
-  }
-}
-
-export async function obtenerMarcas() {
-  try {
-    const response = await fetch("http://localhost:8000/api/marcas/listar", {
+  const response = await fetch(
+    "http://localhost:8000/api/presentaciones/listar",
+    {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
       },
-    });
-
-    const jsonData = await response.json();
-    if (!response.ok) {
-      return {
-        error: true,
-        status: response.status,
-        message: jsonData.message || response.statusText,
-      };
     }
+  );
 
-    return jsonData.data;
-  } catch (error) {
-    console.error("Error:", error);
+  const jsonData = await response.json();
+
+  if (!response.ok) {
+    throw {
+      status: response.status,
+      message: jsonData.message || response.statusText,
+    };
   }
+
+  return jsonData.data;
+}
+
+export async function obtenerMarcas() {
+  const response = await fetch("http://localhost:8000/api/marcas/listar", {
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+
+  const jsonData = await response.json();
+
+  if (!response.ok) {
+    throw {
+      status: response.status,
+      message: jsonData.message || response.statusText,
+    };
+  }
+
+  return jsonData.data;
 }
 
 interface pageProps {

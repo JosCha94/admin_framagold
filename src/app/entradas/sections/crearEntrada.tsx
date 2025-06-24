@@ -13,7 +13,7 @@ import {
 import Swal from 'sweetalert2';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from "react";
-import { obtenerPresentaciones, obtenerProductos } from '@/lib/apis';
+import { obtenerPresentaciones, obtenerProductos, obtenerMarcas } from '@/lib/apis';
 
 interface Props {
   setActiva: React.Dispatch<React.SetStateAction<boolean>>;
@@ -27,7 +27,10 @@ interface Producto {
   id: number;
   nombre: string;
 }
-
+interface CustomError {
+  status?: number;
+  message?: string;
+}
 
 export default function CrearEntrada({ setActiva, setReload }: Props) {
 
@@ -40,6 +43,7 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
   const [editar, setEditar] = useState<number | null>(null);
   const [productos, setProductos] = useState<{ id: number; nombre: string }[]>([])
   const [presentaciones, setPresentaciones] = useState<{ id: number; nombre: string; estado: number }[]>([]);
+  const [marcas, setMarcas] = useState<{ id: number; nombre: string; estado: number }[]>([]);
 
   const [loteTemp, setLoteTemp] = useState({
     producto: 0,
@@ -55,61 +59,40 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
   useEffect(() => {
     const obtenerDatos = async () => {
       try {
-        // Ejecutar ambas funciones que hacen fetch
-        const [resultadoProductos, resultadoPresentaciones] = await Promise.all([
+        const [productos, presentaciones, marcas] = await Promise.all([
           obtenerProductos(),
           obtenerPresentaciones(),
+          obtenerMarcas(),
         ]);
 
-        // Validar errores en productos
-        if (resultadoProductos.error) {
-          if (resultadoProductos.status === 401) {
-            Swal.fire({
-              icon: 'error',
-              title: 'Error',
-              text: 'Sesión expirada. Inicie sesión para continuar.',
-              confirmButtonText: 'Aceptar'
-            }).then((result) => {
-              if (result.isConfirmed) {
-                router.push('/');
-              }
-            });
-          } else {
-            Swal.fire('Error', 'Hubo un error al listar los Productos', 'error');
-          }
-          return;
-        }
-
-        // Validar errores en presentaciones
-        if (resultadoPresentaciones.error) {
-          if (resultadoPresentaciones.status === 401) {
-            Swal.fire({
-              icon: 'error',
-              title: 'Error',
-              text: 'Sesión expirada. Inicie sesión para continuar.',
-              confirmButtonText: 'Aceptar'
-            }).then((result) => {
-              if (result.isConfirmed) {
-                router.push('/');
-              }
-            });
-          } else {
-            Swal.fire('Error', 'Hubo un error al listar las presentaciones', 'error');
-          }
-          return;
-        }
-
         // Filtrar productos únicos por ID
-        const productosUnicos: Producto[] = resultadoProductos.filter(
+        const productosUnicos: Producto[] = productos.filter(
           (producto: Producto, index: number, self: Producto[]) =>
             index === self.findIndex((p) => p.id === producto.id)
         );
 
-
         setProductos(productosUnicos);
-        setPresentaciones(resultadoPresentaciones);
+        setPresentaciones(presentaciones);
+        setMarcas(marcas);
+
       } catch (error) {
-        console.error("Error:", error);
+        console.error('Error:', error);
+        const err = error as CustomError;
+
+        if (err.status === 401) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Sesión expirada. Inicie sesión para continuar.',
+            confirmButtonText: 'Aceptar'
+          }).then((result) => {
+            if (result.isConfirmed) {
+              router.push('/');
+            }
+          });
+        } else {
+          Swal.fire('Error', 'Ocurrió un error inesperado.', 'error');
+        }
       }
     };
 
@@ -332,8 +315,11 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
             <SelectContent>
               <SelectGroup className="bg-white">
                 <SelectLabel>Marcas</SelectLabel>
-                <SelectItem value="1">Marca 1</SelectItem>
-                <SelectItem value="2">Marca 2</SelectItem>
+                {marcas.map((present, index) => (
+                  <SelectItem key={index} value={present.id.toString()}>
+                    {present.nombre}
+                  </SelectItem>
+                ))}
               </SelectGroup>
             </SelectContent>
           </Select>

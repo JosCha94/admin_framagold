@@ -9,6 +9,12 @@ interface Props {
   setActiva: React.Dispatch<React.SetStateAction<{ id: number; nombre: string; estado: number; }>>;
   reload?: number;
 }
+
+interface CustomError {
+  status?: number;
+  message?: string;
+}
+
 export default function ListarCategorias({ setActiva, reload }: Props) {
   interface Item {
     id: number;
@@ -21,34 +27,29 @@ export default function ListarCategorias({ setActiva, reload }: Props) {
   const [data, setData] = useState<Item[]>([]);
 
   useEffect(() => {
-
     const obtenerDatos = async () => {
       try {
         const resultado = await obtenerCategorias();
-        if (resultado.error) {
-          if (resultado.status === 401) {
-            Swal.fire({
-              icon: 'error',
-              title: 'Error',
-              text: 'Sesión expirada. Inicie sesión para continuar.',
-              confirmButtonText: 'Aceptar'
-            }).then((result) => {
-              if (result.isConfirmed) {
-                setLoged(null);
-                router.push('/');
-              }
-            });
-          } else {
-            Swal.fire('Error', 'Hubo un error al listar las categorias', 'error');
-            console.error(`Error ${resultado.status}: ${resultado.message}`);
-          }
-          return;
-        }
-
         setData(resultado);
       } catch (error) {
-        console.error("Error:", error);
-        Swal.fire('Error', 'Ocurrió un error inesperado', 'error');
+        console.error('Error:', error);
+        const err = error as CustomError;
+
+        if (err?.status === 401) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Sesión expirada. Inicie sesión para continuar.',
+            confirmButtonText: 'Aceptar'
+          }).then((result) => {
+            if (result.isConfirmed) {
+              setLoged(null);
+              router.push('/');
+            }
+          });
+          return;
+        }
+        Swal.fire('Error', 'Hubo un error al listar las categorías', 'error');
       }
     };
 

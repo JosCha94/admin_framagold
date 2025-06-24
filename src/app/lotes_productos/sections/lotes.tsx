@@ -2,6 +2,9 @@ import React, { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Swal from 'sweetalert2';
+import { obtenerPresentaciones } from '@/lib/apis';
+import { useRouter } from 'next/navigation';
+import { useAuth } from "@/context/AuthContext";
 
 interface Lote {
   id: number;
@@ -22,6 +25,11 @@ interface LotesProps {
   productoId: number;
 }
 
+interface CustomError {
+  status?: number;
+  message?: string;
+}
+
 export default function Lotes({ productoId }: LotesProps) {
 
   const [lotes, setLotes] = useState<Lote[]>([]);
@@ -30,26 +38,42 @@ export default function Lotes({ productoId }: LotesProps) {
   const [filtroPresentacion, setFiltroPresentacion] = useState<number | null>(null);
   const [filtroActual, setFiltroActual] = useState('');
   const [criterioBusqueda, setCriterioBusqueda] = useState("descripcion");
+  const { setLoged } = useAuth();
+  const router = useRouter();
 
 
   useEffect(() => {
     const obtenerLotes = async (productoId: number) => {
       try {
         const res = await fetch(`http://localhost:8000/api/lotes/${productoId}`);
-        if (!res.ok) {
-          const errorData = await res.json(); // <-- leer detalle del error
-          throw new Error(errorData.message || res.statusText);
-        }
+
         const data = await res.json();
+        if (!res.ok) {
+          throw { status: res.status, message: data.message || res.statusText };
+        }
+
         setLotes(data.data);
       } catch (error) {
         console.error('Error:', error);
-        Swal.fire({
-          icon: 'error',
-          title: 'Error',
-          text: 'Hubo un error al listar los lotes',
-          confirmButtonText: 'Aceptar',
-        });
+        const err = error as CustomError;
+
+        if (err.status === 401) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Sesión expirada',
+            text: 'Por favor, inicie sesión nuevamente.',
+            confirmButtonText: 'Aceptar'
+          }).then(() => {
+            setLoged(null);
+            router.push('/');
+          });
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Hubo un error al listar los lotes'
+          });
+        }
       }
     };
     if (productoId) {
@@ -60,22 +84,27 @@ export default function Lotes({ productoId }: LotesProps) {
   useEffect(() => {
     const fetchPresentaciones = async () => {
       try {
-        const res = await fetch("http://localhost:8000/api/presentaciones/listar");
-        if (!res.ok) {
-          const errorData = await res.json(); // <-- leer detalle del error
-          console.error('Error del servidor:', errorData);
-          throw new Error(errorData.message || res.statusText);
-        }
-        const data = await res.json();
-        setPresentaciones(data.data);
+        const resultado = await obtenerPresentaciones();
+        setPresentaciones(resultado);
       } catch (error) {
         console.error('Error:', error);
-        Swal.fire({
-          icon: 'error',
-          title: 'Error',
-          text: 'Hubo un error al listar las presentaciones',
-          confirmButtonText: 'Aceptar',
-        });
+        const err = error as CustomError;
+
+        if (err?.status === 401) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Sesión expirada. Inicie sesión para continuar.',
+            confirmButtonText: 'Aceptar'
+          }).then((result) => {
+            if (result.isConfirmed) {
+              setLoged(null);
+              router.push('/');
+            }
+          });
+          return;
+        }
+        Swal.fire('Error', 'Hubo un error al listar las presentaciones', 'error');
       }
     };
     fetchPresentaciones();

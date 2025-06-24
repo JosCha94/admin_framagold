@@ -21,7 +21,11 @@ interface Props {
   productos: { id: number, nombre: string, descripcion: string, estado: number, categoria: number }[];
   setReload?: React.Dispatch<React.SetStateAction<number>>;
 }
-
+interface CustomError {
+  status?: number;
+  message?: string;
+  code?: string;
+}
 export default function EditarProducto({ productoId, productos, setReload }: Props) {
   const [producto, setProducto] = useState<{ id: number; nombre: string; descripcion: string; estado: number }>({ id: 0, nombre: '', descripcion: '', estado: 0 });
 
@@ -45,7 +49,6 @@ export default function EditarProducto({ productoId, productos, setReload }: Pro
 
     const fetchData = async () => {
       try {
-
         const response = await fetch('http://localhost:8000/api/productos/editar', {
           method: 'PUT',
           credentials: "include",
@@ -53,42 +56,22 @@ export default function EditarProducto({ productoId, productos, setReload }: Pro
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-
-            id: id,
+            id,
             producto: nombre,
-            descripcion: descripcion,
-            estado: estado
-
+            descripcion,
+            estado,
           }),
         });
 
         const data = await response.json();
-        if (!response.ok) {
-          if (response.status === 401) {
-            Swal.fire({
-              icon: 'error',
-              title: 'Error',
-              text: 'Sesión expirada. Inicie sesión para continuar.',
-              confirmButtonText: 'Aceptar'
-            }).then((result) => {
-              if (result.isConfirmed) {
-                setLoged(null);
-                router.push('/');
-              }
-            });
-            return;
-          }
-          if (response.status === 403) {
-            Swal.fire('Error', 'No tiene permisos para realizar esta acción.', 'error');
-            return;
-          }
-          if (data.code === '23000') {
-            Swal.fire('Error', 'Ya existe una producto con ese nombre.', 'error');
-            return;
-          }
-          throw new Error(data.message || response.statusText);
-        }
 
+        if (!response.ok) {
+          throw {
+            status: response.status,
+            message: data?.message || response.statusText,
+            code: data?.code || undefined,
+          } satisfies CustomError;
+        }
 
         Swal.fire({
           icon: 'success',
@@ -97,12 +80,42 @@ export default function EditarProducto({ productoId, productos, setReload }: Pro
           timer: 2000,
           showConfirmButton: false,
         });
+
         setReload?.((prev) => prev + 1);
+
       } catch (error) {
         console.error('Error:', error);
+        const err = error as CustomError;
+
+        if (err?.status === 401) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Sesión expirada. Inicie sesión para continuar.',
+            confirmButtonText: 'Aceptar'
+          }).then((result) => {
+            if (result.isConfirmed) {
+              setLoged(null);
+              router.push('/');
+            }
+          });
+          return;
+        }
+
+        if (err?.status === 403) {
+          Swal.fire('Error', 'No tiene permisos para realizar esta acción.', 'error');
+          return;
+        }
+
+        if (err?.code === '23000') {
+          Swal.fire('Error', 'Ya existe un producto con ese nombre.', 'error');
+          return;
+        }
+
         Swal.fire('Error', 'Ocurrió un error inesperado', 'error');
       }
     };
+
     fetchData();
   }
 

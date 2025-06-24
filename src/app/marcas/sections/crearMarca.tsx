@@ -10,6 +10,12 @@ interface Props {
   setReload?: React.Dispatch<React.SetStateAction<number>>;
 }
 
+interface CustomError {
+  status?: number;
+  message?: string;
+  code?: string;
+}
+
 export default function CrearMarca({ setReload }: Props) {
   const [marca, setMarca] = useState<string | null>(null);
   interface Marca {
@@ -22,45 +28,22 @@ export default function CrearMarca({ setReload }: Props) {
 
     const fetchData = async () => {
       try {
-
         const response = await fetch('http://localhost:8000/api/marcas/crear', {
           method: 'POST',
           credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            marca: marca,
-          }),
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ marca }),
         });
 
         const data = await response.json();
-        if (!response.ok) {
-          if (response.status === 401) {
-            Swal.fire({
-              icon: 'error',
-              title: 'Error',
-              text: 'Sesión expirada. Inicie sesión para continuar.',
-              confirmButtonText: 'Aceptar'
-            }).then((result) => {
-              if (result.isConfirmed) {
-                setLoged(null);
-                router.push('/');
-              }
-            });
-            return;
-          }
-          if (response.status === 403) {
-            Swal.fire('Error', 'No tiene permisos para realizar esta acción.', 'error');
-            return;
-          }
-          if (data.code === '23000') {
-            Swal.fire('Error', 'Ya existe una marca con ese nombre.', 'error');
-            return;
-          }
-          throw new Error(data.message || response.statusText);
-        }
 
+        if (!response.ok) {
+          throw {
+            status: response.status,
+            message: data?.message || response.statusText,
+            code: data?.code || undefined,
+          } satisfies CustomError;
+        }
 
         Swal.fire({
           icon: 'success',
@@ -69,10 +52,39 @@ export default function CrearMarca({ setReload }: Props) {
           timer: 2000,
           showConfirmButton: false,
         });
+
         setMarca(null);
         setReload?.((prev) => prev + 1);
+
       } catch (error) {
         console.error('Error:', error);
+        const err = error as CustomError;
+
+        if (err?.status === 401) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Sesión expirada. Inicie sesión para continuar.',
+            confirmButtonText: 'Aceptar'
+          }).then((result) => {
+            if (result.isConfirmed) {
+              setLoged(null);
+              router.push('/');
+            }
+          });
+          return;
+        }
+
+        if (err?.status === 403) {
+          Swal.fire('Error', 'No tiene permisos para realizar esta acción.', 'error');
+          return;
+        }
+
+        if (err?.code === '23000') {
+          Swal.fire('Error', 'Ya existe una marca con ese nombre.', 'error');
+          return;
+        }
+
         Swal.fire('Error', 'Ocurrió un error inesperado', 'error');
       }
     };
