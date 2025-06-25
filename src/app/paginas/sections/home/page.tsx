@@ -11,6 +11,12 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from "@/context/AuthContext";
 import { savePage } from '@/lib/apis';
 
+interface CustomError {
+  status?: number;
+  message?: string;
+  code?: string;
+}
+
 export default function Home() {
   const [formData, setFormData] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | null }>({});
   const [dataOriginal, setDataOriginal] = useState<{ [key: string]: string | string[] | { img: string; txt: string }[] | null }>({});
@@ -25,7 +31,24 @@ export default function Home() {
         setFormData(data);
         setDataOriginal(data);
       } catch (error) {
-        console.error('Error al cargar la página:', error);
+        console.error('Error:', error);
+        const err = error as CustomError;
+
+        if (err?.status === 401) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Sesión expirada. Inicie sesión para continuar.',
+            confirmButtonText: 'Aceptar'
+          }).then((result) => {
+            if (result.isConfirmed) {
+              setLoged(null);
+              router.push('/');
+            }
+          });
+          return;
+        }
+        Swal.fire('Error', 'Hubo un error al cargar los datos', 'error');
       }
     };
 
@@ -46,29 +69,7 @@ export default function Home() {
     try {
 
       const resultado = await savePage({ p_page: "home", p_content: formData, p_content_o: dataOriginal });
-      if (resultado?.error) {
-        if (resultado?.status === 401) {
-          Swal.fire({
-            icon: 'error',
-            title: 'Error',
-            text: 'Sesión expirada. Inicie sesión para continuar.',
-            confirmButtonText: 'Aceptar'
-          }).then((result) => {
-            if (result.isConfirmed) {
-              setLoged(null);
-              router.push('/');
-            }
-          });
-          return;
-        }
-        if (resultado.status === 403) {
-          Swal.fire('Error', 'No tiene permisos para realizar esta acción.', 'error');
-          return;
-        }
-        Swal.fire('Error', 'Hubo un error en el servidor', 'error');
-        console.error(`Error ${resultado.status}: ${resultado.message}`);
-        return;
-      }
+
 
 
       if (resultado?.success == true) {
@@ -79,6 +80,7 @@ export default function Home() {
           timer: 2000,
           showConfirmButton: false,
         });
+        setDataOriginal(formData);
       } else {
         Swal.fire({
           icon: 'error',
@@ -88,6 +90,26 @@ export default function Home() {
       }
     } catch (error) {
       console.error('Error:', error);
+      const err = error as CustomError;
+
+      if (err?.status === 401) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Sesión expirada. Inicie sesión para continuar.',
+          confirmButtonText: 'Aceptar'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            setLoged(null);
+            router.push('/');
+          }
+        });
+        return;
+      }
+      if (err.status === 403) {
+        Swal.fire('Error', 'No tiene permisos para realizar esta acción.', 'error');
+        return;
+      }
       Swal.fire('Error', 'Hubo un error en el servidor', 'error');
     }
   };

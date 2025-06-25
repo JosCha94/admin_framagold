@@ -1,29 +1,20 @@
 export async function getPageData(page: string) {
-  try {
-    const res = await fetch(`http://localhost:8000/api/pages/show/${page}`, {
-      cache: "no-store", // Evita cache en dev
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
+  const res = await fetch(`http://localhost:8000/api/pages/show/${page}`, {
+    cache: "no-store", // Evita cache en dev
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
 
-    if (!res.ok) {
-      const errorData = await res.json(); // <-- leer detalle del error
-      console.error("Error del servidor:", errorData);
-      throw new Error(errorData.message || res.statusText);
-    }
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.message || res.statusText);
+  }
 
-    const data = await res.json();
-
-    if (Array.isArray(data) && data.length > 0 && data[0]?.contenido) {
-      return JSON.parse(data[0].contenido) || {};
-    } else {
-      return {};
-    }
-  } catch (error) {
-    console.error("Error:", error);
-    alert(`Error al hacer fetch de ${page}`);
-    return {}; // Siempre devolver un objeto para evitar errores
+  if (Array.isArray(data) && data.length > 0 && data[0]?.contenido) {
+    return JSON.parse(data[0].contenido) || {};
+  } else {
+    return {};
   }
 }
 
@@ -128,34 +119,30 @@ interface pageProps {
 }
 
 export async function savePage({ p_page, p_content, p_content_o }: pageProps) {
-  try {
-    const response = await fetch("http://localhost:8000/api/pages/register", {
-      method: "POST", // Cambia a 'PUT' o 'PATCH' si estás actualizando datos
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        page: p_page,
-        content: p_content,
-        content_o: p_content_o,
-      }),
-    });
+  const response = await fetch("http://localhost:8000/api/pages/register", {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      page: p_page,
+      content: p_content,
+      content_o: p_content_o,
+    }),
+  });
 
-    const data = await response.json();
-    if (!response.ok) {
-      return {
-        error: true,
-        status: response.status,
-        message: data.message || response.statusText,
-      };
-    }
-
-    return {
-      success: data.success,
-      message: data.message,
+  const data = await response.json();
+  if (!response.ok) {
+    throw {
+      status: response.status,
+      message: data.message || response.statusText,
+      code: data.code || null,
     };
-  } catch (error) {
-    console.error("Error:", error);
   }
+
+  return {
+    success: data.success,
+    message: data.message,
+  };
 }
