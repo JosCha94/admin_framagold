@@ -5,6 +5,7 @@ import Proveedores from "./proveedores/page";
 import Farmacovigilancia from "./farmacovigilancia/page";
 import Contacto from "./contacto/page";
 import { useState } from "react";
+import TerminosCondiciones from "./terminos-condiciones/page";
 
 
 export default function Pages() {
@@ -20,6 +21,7 @@ export default function Pages() {
               <li className={activePage === "proveedores" ? 'border-b-3 border-dorado' : ''}><button onClick={() => setActivePage('proveedores')}>Proveedores</button></li>
               <li className={activePage === "farmacovigilancia" ? 'border-b-3 border-dorado' : ''}><button onClick={() => setActivePage('farmacovigilancia')}>Farmacovigilancia</button></li>
               <li className={activePage === "contacto" ? 'border-b-3 border-dorado' : ''}><button onClick={() => setActivePage('contacto')}>Contacto</button></li>
+              <li className={activePage === "terminosCondiciones" ? 'border-b-3 border-dorado' : ''}><button onClick={() => setActivePage('terminosCondiciones')}>Terminos y condiciones</button></li>
             </ul>
           </nav>
         </div>
@@ -29,6 +31,7 @@ export default function Pages() {
           {activePage === "proveedores" && <Proveedores />}
           {activePage === "farmacovigilancia" && <Farmacovigilancia />}
           {activePage === "contacto" && <Contacto />}
+          {activePage === "terminosCondiciones" && <TerminosCondiciones />}
         </div>
       </div>
     </section>

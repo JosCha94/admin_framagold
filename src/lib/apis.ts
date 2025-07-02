@@ -104,7 +104,9 @@ interface pageProps {
     [key: string]:
       | string
       | string[]
+      | { txt: string }[]
       | { img: string; txt: string }[]
+      | { title: string; txt: string }[]
       | { ico: string; txt: string; link: string; tipo: string }[]
       | null;
   };
@@ -112,7 +114,9 @@ interface pageProps {
     [key: string]:
       | string
       | string[]
+      | { txt: string }[]
       | { img: string; txt: string }[]
+      | { title: string; txt: string }[]
       | { ico: string; txt: string; link: string; tipo: string }[]
       | null;
   };

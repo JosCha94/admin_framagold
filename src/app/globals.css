@@ -137,3 +137,27 @@
 h2 {
   @apply text-25 font-semibold;
 }
+
+/* Para todos los inputs */
+input::placeholder {
+  color: #7c7979 !important;
+}
+
+/* Para todos los textareas */
+textarea::placeholder {
+  color: #7c7979 !important;
+}
+
+/* Color del borde cuando el input está enfocado */
+input:focus {
+  border-color: #3b82f6 !important; /* azul */
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2) !important;
+}
+
+/* Color del borde cuando el textarea está enfocado */
+textarea:focus {
+  border-color: #3b82f6 !important; /* azul */
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2) !important;
+}

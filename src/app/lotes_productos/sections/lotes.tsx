@@ -45,7 +45,10 @@ export default function Lotes({ productoId }: LotesProps) {
   useEffect(() => {
     const obtenerLotes = async (productoId: number) => {
       try {
-        const res = await fetch(`http://localhost:8000/api/lotes/${productoId}`);
+        const res = await fetch(`http://localhost:8000/api/lotes/${productoId}`, {
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+        });
 
         const data = await res.json();
         if (!res.ok) {
@@ -61,7 +64,7 @@ export default function Lotes({ productoId }: LotesProps) {
           Swal.fire({
             icon: 'error',
             title: 'Sesión expirada',
-            text: 'Por favor, inicie sesión nuevamente.',
+            text: 'Por favor, inicie sesión nuevamente',
             confirmButtonText: 'Aceptar'
           }).then(() => {
             setLoged(null);
