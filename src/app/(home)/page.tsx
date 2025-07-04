@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import Login from "./sections/login";
 
+
 export const generateMetadata = (): Metadata => {
   const pageTitle = "Inicio - Farmagold";
   const padeDescription =
@@ -12,11 +13,9 @@ export const generateMetadata = (): Metadata => {
   };
 };
 export default function Page() {
-
   return (
     <section>
       <div className="w-full h-screen flex items-center justify-center bg-white">
-
         <Login />
       </div>
     </section>

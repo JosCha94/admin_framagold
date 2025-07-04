@@ -5,6 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Swal from 'sweetalert2';
+import User from "./user";
 
 
 export default function Login() {
@@ -116,11 +117,14 @@ export default function Login() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
-            <Button className="h-45" onClick={handleLogin}>Iniciar sesión</Button>
+            <Button className="h-45 w-full mt-15" variant={'black'} onClick={handleLogin}>Iniciar sesión</Button>
           </div>
 
         ) : (
-          <Button className="h-45" onClick={handleLogout}>Cerrar sesión</Button>
+          <>
+            <User />
+            <Button className="h-45 w-full mt-15" variant={'black'} onClick={handleLogout}>Cerrar sesión</Button>
+          </>
         )
         }
       </section>

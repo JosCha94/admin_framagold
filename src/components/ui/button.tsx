@@ -26,6 +26,7 @@ const buttonVariants = cva(
         boton3: " bg-transparent-500 !border-1 border border-black text-black hover:bg-gray-300 hover:border-none hover:text-white focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50 rounded-md",
         sin_borde: "bg-transparent border border-1 rounded-8 text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50 rounded-md",
         boton4: " bg-red-500 text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50 rounded-md",
+        black: " bg-black/90 text-white hover:bg-black/75 rounded-md",
       },
       size: {
         default: "h-9 px-4 py-2",
