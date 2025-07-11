@@ -177,7 +177,7 @@ export default function Nosotros() {
 
       {/* ------------------------ BOTON GUARDAR ------------------------ */}
       <div className='md:col-span-2 w-full flex justify-center items-center'>
-        <Button className='h-45 mt-15' variant="boton" size="boton" type="button" onClick={handleGuardar}>
+        <Button className='h-45 mt-15' variant="blue" size="boton" type="button" onClick={handleGuardar}>
           Guardar
         </Button>
       </div>

@@ -23,6 +23,15 @@ interface AuthContextProps {
 
 const AuthContext = createContext<AuthContextProps | undefined>(undefined);
 
+// Función para leer cookies
+const getCookie = (name: string) => {
+  if (typeof document === 'undefined') return null; // Para SSR
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop()?.split(';').shift();
+  return null;
+};
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [loged, setLoged] = useState<User | null>(null);
   const [pedido, setPedido] = useState<Pedido[]>([]);
@@ -35,38 +44,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // );
 
   useEffect(() => {
-
-    const verifyAuth = async () => {
+    const loadUserFromCookie = () => {
       try {
-        const res = await fetch('http://localhost:8000/api/user/ver', {
-          method: 'GET',
-          credentials: 'include',
-          headers: {
-            "Content-Type": "application/json",
-          }
-        });
+        // Leer la cookie del usuario
+        const userCookie = getCookie('cookie_user');
 
-        if (!res.ok) {
-          // Usuario no autenticado o cookie no válida
-          console.log('Usuario no autenticado');
-          return;
+        if (userCookie) {
+          const userData = JSON.parse(decodeURIComponent(userCookie));
+          setLoged({
+            user: userData.user,
+            email: userData.email,
+            roles: userData.roles
+          });
+        } else {
+          console.log('No se encontró cookie de usuario');
         }
-
-        const data = await res.json();
-        setLoged({
-          user: data[0].name,
-          email: data[0].email,
-          roles: data[0].roles
-        });
-
       } catch (error) {
-        console.error('Error al parsear JSON:', error);
+        console.error('Error al parsear cookie de usuario:', error);
       }
-    }
+    };
 
-    verifyAuth();
-
-  }, [])
+    loadUserFromCookie();
+  }, []);
 
   return (
     <AuthContext.Provider value={{ loged, setLoged, pedido, setPedido }}>

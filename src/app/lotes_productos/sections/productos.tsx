@@ -116,7 +116,7 @@ export default function Productos({ setBuscarProductos, buscarProductos, categor
           productosFiltrados.map((item, index) => (
             <Button
               key={index}
-              variant="boton3"
+              variant="blue_t"
               size={"boton"}
               className={`${item.id == productoId ? "ring-2" : ""}`}
               onClick={() => {
@@ -137,7 +137,7 @@ export default function Productos({ setBuscarProductos, buscarProductos, categor
           <Button
             onClick={() => setCrearProducto(!crearProducto)}
             className='w-[50%]'
-            variant="boton"
+            variant="blue"
             size="boton"
             type="submit">
             {crearProducto == true ? 'Ocultar ' : ''}Crear producto
@@ -148,7 +148,7 @@ export default function Productos({ setBuscarProductos, buscarProductos, categor
             <Button
               onClick={() => setEditarProducto(!editarProducto)}
               className='w-[50%]'
-              variant="boton"
+              variant="blue"
               size="boton"
               type="submit">
               {editarProducto == true ? 'Ocultar ' : ''}Editar producto
@@ -156,7 +156,7 @@ export default function Productos({ setBuscarProductos, buscarProductos, categor
             <Button
               onClick={() => setVerLotes(!verLotes)}
               className='w-[50%]'
-              variant="boton"
+              variant="blue"
               size="boton"
               type="submit">
               {verLotes == true ? 'Ocultar ' : ''}Ver Lotes

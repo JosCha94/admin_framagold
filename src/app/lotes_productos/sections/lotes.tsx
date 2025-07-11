@@ -14,6 +14,8 @@ interface Lote {
   precio_venta: number;
   id_Presentacion: number;
   lote: string;
+  Marca: string;
+  estado: number;
 }
 
 interface Presentacion {
@@ -38,8 +40,102 @@ export default function Lotes({ productoId }: LotesProps) {
   const [filtroPresentacion, setFiltroPresentacion] = useState<number | null>(null);
   const [filtroActual, setFiltroActual] = useState('');
   const [criterioBusqueda, setCriterioBusqueda] = useState("descripcion");
+
+  const [editandoLote, setEditandoLote] = useState<number | null>(null);
+  const [datosEdicion, setDatosEdicion] = useState({
+    precio_venta: 0,
+    estado: 1,
+    descripcion: ""
+  });
+
   const { setLoged } = useAuth();
   const router = useRouter();
+
+  const iniciarEdicion = (lote: Lote) => {
+    setEditandoLote(lote.id);
+    setDatosEdicion({
+      precio_venta: lote.precio_venta,
+      estado: lote.estado,
+      descripcion: lote.descripcion
+    });
+  };
+
+
+  const cancelarEdicion = () => {
+    setEditandoLote(null);
+    setDatosEdicion({ precio_venta: 0, estado: 1, descripcion: "" });
+  };
+
+  const guardarCambios = async (loteId: number) => {
+    try {
+      const response = await fetch(`http://localhost:8000/api/lotes/actualizar/${loteId}`, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          id: loteId,
+          precio_venta: datosEdicion.precio_venta,
+          estado: datosEdicion.estado,
+          descripcion: datosEdicion.descripcion
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Sesión expirada. Inicie sesión para continuar.',
+            confirmButtonText: 'Aceptar'
+          }).then((result) => {
+            if (result.isConfirmed) {
+              setLoged(null);
+              router.push('/');
+            }
+          });
+          return;
+        }
+        throw new Error(data.message || response.statusText);
+      }
+
+      // Actualizar el lote en el estado local
+      setLotes(prevLotes =>
+        prevLotes.map(lote =>
+          lote.id === loteId
+            ? {
+              ...lote, precio_venta: datosEdicion.precio_venta, estado: datosEdicion.estado,
+              descripcion: datosEdicion.descripcion
+            }
+            : lote
+        )
+      );
+
+      setEditandoLote(null);
+      setDatosEdicion({ precio_venta: 0, estado: 1, descripcion: "" });
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Éxito',
+        text: 'Lote actualizado correctamente',
+        timer: 2000,
+        showConfirmButton: false,
+      });
+
+    } catch (error) {
+      console.error('Error:', error);
+      const err = error as CustomError;
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: err.message || 'Error al actualizar el lote',
+        confirmButtonText: 'Aceptar'
+      });
+    }
+  };
 
 
   useEffect(() => {
@@ -144,7 +240,7 @@ export default function Lotes({ productoId }: LotesProps) {
             className="h-30 w-auto my-10"
           />
           <Button
-            variant="boton3"
+            variant="blue_t"
             size={"boton"}
             className={`${criterioBusqueda === 'descripcion' ? "ring-2" : ""}`}
             onClick={() => {
@@ -153,7 +249,7 @@ export default function Lotes({ productoId }: LotesProps) {
           >Descripcíon
           </Button>
           <Button
-            variant="boton3"
+            variant="blue_t"
             size={"boton"}
             className={`${criterioBusqueda === 'lote' ? "ring-2" : ""}`}
             onClick={() => {
@@ -171,7 +267,7 @@ export default function Lotes({ productoId }: LotesProps) {
                 setFiltroPresentacion(null)
                 setFiltroActual('todos')
               }}
-              variant="boton3"
+              variant="blue_t"
               size="boton"
               className={`${filtroActual === 'todos' ? "ring-2" : ""}`}
             >
@@ -186,7 +282,7 @@ export default function Lotes({ productoId }: LotesProps) {
                     setFiltroPresentacion(id)
                     setFiltroActual(presentacion?.nombre || '')
                   }}
-                  variant="boton3"
+                  variant="blue_t"
                   size="boton"
                   className={`${filtroActual === presentacion?.nombre ? "ring-2" : ""}`}
                 >
@@ -201,19 +297,99 @@ export default function Lotes({ productoId }: LotesProps) {
         {lotesFiltrados.length > 0 ? (
           lotesFiltrados.map((lote) => (
             <div key={lote.id} className="w-350">
-              <p>{lote.descripcion}</p>
+              {editandoLote != lote.id && (
+                <p>{lote.descripcion}</p>
+              )}
               <div>
                 <p>Lote: {lote.lote}</p>
                 <p>Stock disponible: {lote.stock}</p>
                 <p>Vencimiento: {lote.vencimiento}</p>
-                <p>Precio: {lote.precio_venta}</p>
+                <p>Marca: {lote.Marca}</p>
+                {/* <p>Precio: {lote.precio_venta}</p>
+                <p>Estado: {lote.estado == 1 ? 'activo' : 'inactivo'}</p>*/}
+                {editandoLote === lote.id ? (
+                  // Modo edición
+                  <div className="space-y-2 mt-2">
+                    <div>
+                      <label className="block text-sm font-medium">Descripción:</label>
+                      <Input
+                        type="text"
+                        value={datosEdicion.descripcion}
+                        onChange={(e) => setDatosEdicion({
+                          ...datosEdicion,
+                          descripcion: e.target.value
+                        })}
+                        className="h-28"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium">Precio:</label>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        value={datosEdicion.precio_venta}
+                        onChange={(e) => setDatosEdicion({
+                          ...datosEdicion,
+                          precio_venta: parseFloat(e.target.value) || 0
+                        })}
+                        className="h-28"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium">Estado:</label>
+                      <select
+                        value={datosEdicion.estado}
+                        onChange={(e) => setDatosEdicion({
+                          ...datosEdicion,
+                          estado: parseInt(e.target.value)
+                        })}
+                        className="w-full p-2 border rounded h-28"
+                      >
+                        <option value={1}>Activo</option>
+                        <option value={0}>Inactivo</option>
+                      </select>
+                    </div>
+                    <div className="flex gap-2 mt-3">
+                      <Button
+                        variant="azul"
+                        size="sm"
+                        onClick={() => guardarCambios(lote.id)}
+                      >
+                        Guardar
+                      </Button>
+                      <Button
+                        variant="rojo"
+                        size="sm"
+                        onClick={cancelarEdicion}
+                      >
+                        Cancelar
+                      </Button>
+                    </div>
+                  </div>
+
+                ) : (
+                  // Modo visualización
+                  <div>
+                    <p>Precio: {lote.precio_venta}</p>
+                    <p>Estado: {lote.estado == 1 ? 'activo' : 'inactivo'}</p>
+                    <Button
+                      variant="negro"
+                      size="sm"
+                      onClick={() => iniciarEdicion(lote)}
+                      className="mt-2"
+                    >
+                      Editar
+                    </Button>
+                  </div>
+                )}
               </div>
             </div>
           ))
         ) : (
           <p>No hay productos disponibles</p>
-        )}
-      </div>
-    </div>
+        )
+        }
+      </div >
+    </div >
   );
 }

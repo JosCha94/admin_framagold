@@ -22,7 +22,7 @@ export default function Categorias({ setCategoriaId, setProductoId, categoriaId,
       <h2 className="text-center">Categorias</h2>
       <div className="flex justify-around gap-20 w-fit mx-auto mt-10 flex-wrap">
         <Button
-          variant="boton3"
+          variant="blue_t"
           size={"boton"}
           onClick={() => {
             setCategoriaId(999)
@@ -35,7 +35,7 @@ export default function Categorias({ setCategoriaId, setProductoId, categoriaId,
           categorias.map((categoria, index) => (
             <Button
               key={index}
-              variant="boton3"
+              variant="blue_t"
               size={"boton"}
               className={`${categoria.id == categoriaId ? "ring-2" : ""}`}
               onClick={() => {

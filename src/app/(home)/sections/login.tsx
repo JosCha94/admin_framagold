@@ -7,6 +7,13 @@ import { Button } from "@/components/ui/button";
 import Swal from 'sweetalert2';
 import User from "./user";
 
+// Función para leer cookies
+const getCookie = (name: string) => {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop()?.split(';').shift();
+  return null;
+};
 
 export default function Login() {
   const { loged, setLoged } = useAuth();
@@ -38,11 +45,45 @@ export default function Login() {
       }
 
       // console.log("Login exitoso:", data);
-      setLoged({
-        user: data.user.name,
-        email: data.user.email,
-        roles: data.user.roles
-      });
+      // setLoged({
+      //   user: data.user.name,
+      //   email: data.user.email,
+      //   roles: data.user.roles
+      // });
+      // Swal.fire({
+      //   icon: 'success',
+      //   title: 'Éxito',
+      //   text: 'Login exitoso',
+      //   showConfirmButton: false,
+      //   timer: 2000
+      // });
+      const userCookie = getCookie('cookie_user');
+      if (userCookie) {
+        try {
+          const userData = JSON.parse(decodeURIComponent(userCookie));
+          setLoged({
+            user: userData.user,
+            email: userData.email,
+            roles: userData.roles
+          });
+        } catch (parseError) {
+          console.error("Error parsing cookie:", parseError);
+          // Fallback: usar los datos de la respuesta
+          setLoged({
+            user: data.user.name,
+            email: data.user.email,
+            roles: data.user.roles
+          });
+        }
+      } else {
+        // Fallback: usar los datos de la respuesta
+        setLoged({
+          user: data.user.name,
+          email: data.user.email,
+          roles: data.user.roles
+        });
+      }
+
       Swal.fire({
         icon: 'success',
         title: 'Éxito',
@@ -89,6 +130,13 @@ export default function Login() {
         const data = await res.json();
         console.log(data);
         setLoged(null);
+        Swal.fire({
+          icon: 'success',
+          title: 'Éxito',
+          text: 'Sesión cerrada correctamente',
+          showConfirmButton: false,
+          timer: 2000
+        });
       } catch (err) {
         Swal.fire('Error', 'Hubo un error al cerrar sesión', 'error');
         console.error("Error al iniciar sesión:", err);
