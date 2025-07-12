@@ -165,7 +165,7 @@ export default function EditarProducto({ productoId, productos, setReload }: Pro
 
           <Button
             className="mt-20"
-            variant="boton"
+            variant="blue"
             size="boton"
             onClick={() => handleGuardar({ id: producto.id, nombre: producto.nombre, descripcion: producto.descripcion, estado: producto.estado })} >
             Guardar Cambios

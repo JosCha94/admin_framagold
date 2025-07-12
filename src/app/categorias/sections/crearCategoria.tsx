@@ -111,7 +111,7 @@ export default function CrearCategoria({ setReload }: Props) {
           value={categoria || ''}
           required />
         <Button
-          variant="boton"
+          variant="blue"
           size="boton"
           className="mt-20"
           type="submit" >

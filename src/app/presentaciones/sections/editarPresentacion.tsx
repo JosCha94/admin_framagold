@@ -132,7 +132,7 @@ export default function EditarPresentacion({ activa, setActiva, setReload }: Pro
         </RadioGroup >
 
         <Button
-          variant="boton"
+          variant="blue"
           size="boton"
           className="mt-20"
           onClick={() => handleGuardar({ id: activa.id, presentacion: activa.nombre, estado: activa.estado })} >

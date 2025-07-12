@@ -16,7 +16,14 @@ interface Lote {
   lote: string;
   Marca: string;
   estado: number;
+  forma_farmaceutica?: string;
+  concentracion: string;
+  unidad_medida: string;
+  presentacion_comercial?: string;
+  presentacion: string;
+  cantidad_por_presentacion: number;
 }
+
 
 interface Presentacion {
   id: number;
@@ -301,10 +308,12 @@ export default function Lotes({ productoId }: LotesProps) {
                 <p>{lote.descripcion}</p>
               )}
               <div>
-                <p>Lote: {lote.lote}</p>
-                <p>Stock disponible: {lote.stock}</p>
-                <p>Vencimiento: {lote.vencimiento}</p>
-                <p>Marca: {lote.Marca}</p>
+                <p><b>Lote:</b> {lote.lote}</p>
+                <p><b>Presentación:</b> {`${lote.forma_farmaceutica} ${lote.concentracion ?? ''} ${lote.unidad_medida ?? ''}`}</p>
+                <p><b>Presentacion de venta:</b>{`${lote.presentacion} X ${lote.cantidad_por_presentacion ?? ''} ${lote.presentacion_comercial ?? ''}`}</p>
+                <p><b>Stock disponible:</b> {lote.stock}</p>
+                <p><b>Vencimiento:</b> {lote.vencimiento}</p>
+                <p><b>Marca:</b> {lote.Marca}</p>
                 {/* <p>Precio: {lote.precio_venta}</p>
                 <p>Estado: {lote.estado == 1 ? 'activo' : 'inactivo'}</p>*/}
                 {editandoLote === lote.id ? (
@@ -370,10 +379,10 @@ export default function Lotes({ productoId }: LotesProps) {
                 ) : (
                   // Modo visualización
                   <div>
-                    <p>Precio: {lote.precio_venta}</p>
-                    <p>Estado: {lote.estado == 1 ? 'activo' : 'inactivo'}</p>
+                    <p><b>Precio:</b> {lote.precio_venta}</p>
+                    <p><b>Estado:</b> {lote.estado == 1 ? 'activo' : 'inactivo'}</p>
                     <Button
-                      variant="negro"
+                      variant="amarillo"
                       size="sm"
                       onClick={() => iniciarEdicion(lote)}
                       className="mt-2"

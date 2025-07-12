@@ -21,8 +21,12 @@ const buttonVariants = cva(
         // link: "text-primary underline-offset-4 hover:underline",
         azul: "text-blue-500 hover:underline",
         rojo: "text-red-500 hover:underline",
+        amarillo: "text-yellow-600 hover:underline",
         negro: "h-30 px-10 !py-8 hover:underline",
         blue: " bg-blue-500 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 rounded-md",
+        red: "bg-red-500 text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50 rounded-md",
+        // boton: " bg-blue-500 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 rounded-md",
+
         // boton2: " bg-red-500 text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50 rounded-md",
         blue_t: " bg-transparent-500 !border-1 border border-black text-black hover:bg-gray-300 hover:border-none hover:text-white focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50 rounded-md",
         // sin_borde: "bg-transparent border border-1 rounded-8 text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50 rounded-md",

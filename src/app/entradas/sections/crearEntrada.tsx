@@ -379,7 +379,7 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
       <div className=" flex gap-15">
         {editar == null && (
           <Button
-            variant="boton"
+            variant="blue"
             size="boton"
             className="mt-20"
             type="submit"
@@ -392,7 +392,7 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
         )}
         {editar != null && (
           <Button
-            variant="boton"
+            variant="blue"
             size="boton"
             className="mt-20"
             type="submit"
@@ -403,7 +403,7 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
         )}
         {editar != null && (
           <Button
-            variant="boton4"
+            variant="red"
             size="boton"
             className="mt-20"
             type="submit"
@@ -460,8 +460,9 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
 
                 <div className="w-fit mx-auto flex items-center">
                   <Button
-                    variant="outline"
-                    className="text-yellow-600 mx-10 hover:border hover:border-yellow-600 hover:border-solid"
+                    variant="amarillo"
+                    size="lg"
+                    // className="text-yellow-600 mx-10 hover:border hover:border-yellow-600 hover:border-solid"
                     onClick={() => {
                       editarLote(index)
                       setEditar(index)
@@ -471,8 +472,8 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
                     Editar
                   </Button>
                   <Button
-                    variant="outline"
-                    className="text-red-600 mx-10 hover:border hover:border-red-600 hover:border-solid"
+                    variant="rojo"
+                    size="lg"
                     onClick={() => eliminarLote(index)}
                   >
                     Eliminar
@@ -485,7 +486,7 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
       </table >
       <p>Total: {precio}</p>
       <Button
-        variant="boton"
+        variant="blue"
         size="boton"
         className="w-full mt-20"
         type="submit"
@@ -494,7 +495,7 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
         Registrar entrada
       </Button>
       <Button
-        variant="boton"
+        variant="blue"
         size="boton"
         className="mt-20"
         type="submit"

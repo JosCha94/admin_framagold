@@ -133,7 +133,7 @@ export default function EditarCategoria({ activa, setActiva, setReload }: Props)
         </RadioGroup>
 
         <Button
-          variant="boton"
+          variant="blue"
           size="boton"
           className="mt-20"
           onClick={() => handleGuardar({ id: activa.id, categoria: activa.nombre, estado: activa.estado })} >

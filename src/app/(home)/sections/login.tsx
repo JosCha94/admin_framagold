@@ -44,19 +44,6 @@ export default function Login() {
         return
       }
 
-      // console.log("Login exitoso:", data);
-      // setLoged({
-      //   user: data.user.name,
-      //   email: data.user.email,
-      //   roles: data.user.roles
-      // });
-      // Swal.fire({
-      //   icon: 'success',
-      //   title: 'Éxito',
-      //   text: 'Login exitoso',
-      //   showConfirmButton: false,
-      //   timer: 2000
-      // });
       const userCookie = getCookie('cookie_user');
       if (userCookie) {
         try {

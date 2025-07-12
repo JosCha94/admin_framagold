@@ -108,7 +108,7 @@ export default function CrearMarca({ setReload }: Props) {
           value={marca || ''}
           required />
         <Button
-          variant="boton"
+          variant="blue"
           size="boton"
           className='mt-20'
           type='submit' >

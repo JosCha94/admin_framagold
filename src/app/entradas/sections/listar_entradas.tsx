@@ -117,7 +117,7 @@ export default function ListarEntradas({ setActiva, reload }: Props) {
         </table>
       </div>
       <Button
-        variant="boton"
+        variant="blue"
         size="boton"
         className="mt-20"
         type="submit"

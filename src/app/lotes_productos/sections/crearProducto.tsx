@@ -161,7 +161,7 @@ export default function CrearProducto({ setReload, categorias }: Props) {
       <div className='flex'>
         <Button
           className='mt-20'
-          variant="boton"
+          variant="blue"
           size="boton"
           type="submit">
           Crear producto

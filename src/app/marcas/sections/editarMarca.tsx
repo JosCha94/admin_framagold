@@ -129,7 +129,7 @@ export default function EditarMarca({ activa, setActiva, setReload }: Props) {
         </RadioGroup >
 
         <Button
-          variant="boton"
+          variant="blue"
           size="boton"
           className="mt-20"
           onClick={() => handleGuardar({ id: activa.id, marca: activa.nombre, estado: activa.estado })} >

@@ -186,7 +186,7 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
               <div key={item.id} className="flex flex-col justify-center">
                 <p className="text-14 text-center">{item.nombre}</p>
                 <Button
-                  variant="boton2"
+                  variant="red"
                   size="boton"
                   onClick={() => productoId !== null && handleEliminar(item.id, productoId)}
                 >
@@ -212,7 +212,7 @@ export default function BorrarAgregarCategorias({ categorias, productoId, produc
               </SelectGroup>
             </SelectContent>
           </Select>
-          <Button variant="boton" size="boton" className="mt-10"
+          <Button variant="blue" size="boton" className="mt-10"
             onClick={() => productoId !== null && handleAgregar(Number(selectCategoria), productoId)} disabled={!selectCategoria}
           >
             Agregar Categoria

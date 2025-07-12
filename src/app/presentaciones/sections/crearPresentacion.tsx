@@ -112,7 +112,7 @@ export default function CrearPresentacion({ setReload }: Props) {
           value={presentacion || ''}
           required />
         <Button
-          variant="boton"
+          variant="blue"
           size="boton"
           className='mt-20'
           type='submit' >
