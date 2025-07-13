@@ -462,7 +462,6 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
                   <Button
                     variant="amarillo"
                     size="lg"
-                    // className="text-yellow-600 mx-10 hover:border hover:border-yellow-600 hover:border-solid"
                     onClick={() => {
                       editarLote(index)
                       setEditar(index)

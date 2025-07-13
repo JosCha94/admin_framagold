@@ -98,6 +98,26 @@ export async function obtenerMarcas() {
   return jsonData.data;
 }
 
+export async function obtenerRoles() {
+  const response = await fetch("http://localhost:8000/api/roles/listar", {
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+
+  const jsonData = await response.json();
+
+  if (!response.ok) {
+    throw {
+      status: response.status,
+      message: jsonData.message || response.statusText,
+    };
+  }
+
+  return jsonData.data;
+}
+
 interface pageProps {
   p_page: string;
   p_content: {
