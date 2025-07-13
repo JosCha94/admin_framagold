@@ -5,7 +5,7 @@ import EditarMarca from "./editarUser";
 import CrearMarca from "./crearMarca";
 
 export default function PageUsersRol() {
-  const [activa, setActiva] = useState<{ id: number, nombre: string, estado: number, }>({ id: 0, nombre: "", estado: 0, });
+  const [activa, setActiva] = useState<{ id: number, nombre: string, estado: number, rol: string }>({ id: 0, nombre: "", estado: 0, rol: "" });
   const [reload, setReload] = useState(0);
 
   return (

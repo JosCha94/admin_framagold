@@ -16,8 +16,8 @@ import { useEffect, useState } from "react";
 import { obtenerRoles } from "@/lib/apis";
 
 interface Props {
-  activa: { id: number; nombre: string; estado: number };
-  setActiva: React.Dispatch<React.SetStateAction<{ id: number; nombre: string; estado: number; }>>;
+  activa: { id: number; nombre: string; estado: number; rol: string };
+  setActiva: React.Dispatch<React.SetStateAction<{ id: number; nombre: string; estado: number; rol: string }>>;
   setReload?: React.Dispatch<React.SetStateAction<number>>;
 
 }
@@ -76,7 +76,7 @@ export default function EditarUser({ activa, setActiva, setReload }: Props) {
       setReload?.((prev) => prev + 1);
 
       setTimeout(() => {
-        setActiva({ id: 0, nombre: "", estado: 0 });
+        setActiva({ id: 0, nombre: "", estado: 0, rol: "" });
       }, 5000);
 
     } catch (error) {
@@ -143,7 +143,7 @@ export default function EditarUser({ activa, setActiva, setReload }: Props) {
       setReload?.((prev) => prev + 1);
 
       setTimeout(() => {
-        setActiva({ id: 0, nombre: "", estado: 0 });
+        setActiva({ id: 0, nombre: "", estado: 0, rol: "" });
       }, 5000);
 
     } catch (error) {
@@ -243,45 +243,47 @@ export default function EditarUser({ activa, setActiva, setReload }: Props) {
 
           </div>
           <div>
-            <div className="">
-              <p className="font-semibold text-20 pl-20 my-10">Asignaro Rol</p>
-              <Select onValueChange={(value) => setSelectRol(value)}
-                defaultValue={selectRol}>
-                <SelectTrigger className="w-180 h-30">
-                  <SelectValue placeholder="Roles" />
-                </SelectTrigger>
-                <SelectContent className="bg-white">
-                  <SelectGroup>
-                    <SelectLabel>Roles</SelectLabel>
-                    {roles.map((item) => (
-                      <SelectItem key={item.id} value={item.id.toString()} className="cursor-pointer">
-                        {item.rol}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-              <Button
-                variant="blue"
-                size="boton"
-                className="mt-10"
-                onClick={() => {
-                  if (activa && selectRol) {
-                    addRol({ user: activa.id, rol: parseInt(selectRol) });
-                  }
-                }}
-                disabled={!selectRol}
-              >
-                Asignar Rol
-              </Button>
-            </div>
+            {!activa.rol.includes('2') && (
+              <div className="">
+                <p className="font-semibold text-20 pl-20 my-10">Asignaro Rol</p>
+                <Select onValueChange={(value) => setSelectRol(value)}
+                  defaultValue={selectRol}>
+                  <SelectTrigger className="w-180 h-30">
+                    <SelectValue placeholder="Roles" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white">
+                    <SelectGroup>
+                      <SelectLabel>Roles</SelectLabel>
+                      {roles.map((item) => (
+                        <SelectItem key={item.id} value={item.id.toString()} className="cursor-pointer">
+                          {item.rol}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+                <Button
+                  variant="blue"
+                  size="boton"
+                  className="mt-10"
+                  onClick={() => {
+                    if (activa && selectRol) {
+                      addRol({ user: activa.id, rol: parseInt(selectRol) });
+                    }
+                  }}
+                  disabled={!selectRol}
+                >
+                  Asignar Rol
+                </Button>
+              </div>
+            )}
           </div>
         </div>
         <Button
           variant="red"
           size="boton"
           className="mt-20 w-full"
-          onClick={() => setActiva({ id: 0, nombre: "", estado: 0 })}>
+          onClick={() => setActiva({ id: 0, nombre: "", estado: 0, rol: "" })}>
           Cancelar Edición
         </Button>
       </>

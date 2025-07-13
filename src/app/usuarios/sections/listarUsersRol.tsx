@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { obtenerRoles } from '@/lib/apis';
 
 interface Props {
-  setActiva: React.Dispatch<React.SetStateAction<{ id: number; nombre: string; estado: number; }>>;
+  setActiva: React.Dispatch<React.SetStateAction<{ id: number; nombre: string; estado: number; rol: string }>>;
   reload?: number;
   setReload: React.Dispatch<React.SetStateAction<number>>;
 }
@@ -20,6 +20,7 @@ interface Role {
   id: number;
   rol: string;
 }
+
 export default function ListarUsersRol({ setActiva, reload, setReload }: Props) {
   interface Item {
     id: number;
@@ -34,6 +35,26 @@ export default function ListarUsersRol({ setActiva, reload, setReload }: Props) 
   const router = useRouter();
   const [data, setData] = useState<Item[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
+  const [filtroCliente, setFiltroCliente] = useState<'no-cliente' | 'cliente' | 'todos'>('no-cliente');
+
+  // Función para verificar si un usuario es cliente 
+  const esCliente = (userRoles: string) => {
+    return userRoles.includes('2');
+  };
+
+  // Filtrar datos según el filtro seleccionado
+  const datosFiltrados = data.filter((item) => {
+    switch (filtroCliente) {
+      case 'cliente':
+        return esCliente(item.roles);
+      case 'no-cliente':
+        return !esCliente(item.roles);
+      case 'todos':
+        return true;
+      default:
+        return !esCliente(item.roles); // Por defecto mostrar no clientes
+    }
+  });
 
   useEffect(() => {
     const obtenerDatos = async () => {
@@ -54,7 +75,6 @@ export default function ListarUsersRol({ setActiva, reload, setReload }: Props) 
           };
         }
 
-        // console.log('Datos obtenidos:', jsonData.data);
         setData(jsonData.data || []);
       } catch (error) {
         console.error('Error:', error);
@@ -80,7 +100,6 @@ export default function ListarUsersRol({ setActiva, reload, setReload }: Props) 
 
     obtenerDatos();
   }, [reload]);
-
 
   useEffect(() => {
     const obtenerDatos = async () => {
@@ -110,9 +129,7 @@ export default function ListarUsersRol({ setActiva, reload, setReload }: Props) 
     };
 
     obtenerDatos();
-
   }, []);
-
 
   async function desactivarRol(userId: number, rolId: number) {
     try {
@@ -167,24 +184,49 @@ export default function ListarUsersRol({ setActiva, reload, setReload }: Props) 
         text: error instanceof Error ? error.message : 'Error al desactivar el rol',
         confirmButtonText: 'Aceptar'
       });
-
     }
   }
 
-
   return (
     <div className='flex flex-col gap-15'>
-      {Array.isArray(data) && data.length > 0 ? (
-        data.map((item, index) => (
+      {/* Filtro de clientes */}
+      <div className="mb-4">
+        <h3 className="text-lg font-semibold mb-2">Filtrar usuarios:</h3>
+        <div className="flex gap-2">
+          <Button
+            variant={filtroCliente === 'no-cliente' ? 'default' : 'outline'}
+            onClick={() => setFiltroCliente('no-cliente')}
+            className="px-4 py-2"
+          >
+            No Clientes ({data.filter(item => !esCliente(item.roles)).length})
+          </Button>
+          <Button
+            variant={filtroCliente === 'cliente' ? 'default' : 'outline'}
+            onClick={() => setFiltroCliente('cliente')}
+            className="px-4 py-2"
+          >
+            Clientes ({data.filter(item => esCliente(item.roles)).length})
+          </Button>
+          <Button
+            variant={filtroCliente === 'todos' ? 'default' : 'outline'}
+            onClick={() => setFiltroCliente('todos')}
+            className="px-4 py-2"
+          >
+            Todos ({data.length})
+          </Button>
+        </div>
+      </div>
+
+      {/* Lista de usuarios filtrados */}
+      {Array.isArray(datosFiltrados) && datosFiltrados.length > 0 ? (
+        datosFiltrados.map((item, index) => (
           <div key={item.id ?? index} className="mb-4">
             <Button
               variant={'blue'}
               size={'boton'}
-              className="w-full "
-              onClick={() => setActiva({ id: item.id, nombre: `${item.name} ${item.last_name_p} ${item.last_name_m}`, estado: item.estado })}>
-
-
-              <p>{`Editar unuario ${item.name} ${item.last_name_p} ${item.roles}`}</p>
+              className="w-full"
+              onClick={() => setActiva({ id: item.id, nombre: `${item.name} ${item.last_name_p} ${item.last_name_m}`, estado: item.estado, rol: item.roles })}>
+              <p>{`Editar usuario ${item.name} ${item.last_name_p} ${item.roles}`}</p>
             </Button>
             {roles && roles.length > 0 ? (
               <div className="flex gap-2 flex-wrap">
@@ -223,7 +265,7 @@ export default function ListarUsersRol({ setActiva, reload, setReload }: Props) 
           </div>
         ))
       ) : (
-        <p>No hay datos disponibles o el formato es incorrecto.</p>
+        <p>No hay usuarios disponibles para el filtro seleccionado.</p>
       )}
     </div>
   )
