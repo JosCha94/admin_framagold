@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import Modal from "./sections/modal";
+import Modal_editar from "./sections/modal_editar";
 
 interface Pedido {
   id: number;
@@ -17,6 +18,8 @@ export default function Pedidos() {
   const [pedidosFiltrados, setPedidosFiltrados] = useState<Pedido[]>([]);
   const [filtroEstado, setFiltroEstado] = useState<number | null>(null);
   const [filtroFecha, setFiltroFecha] = useState<string>(''); // Formato: "YYYY-MM"
+  const [isActualizado, setIsActualizado] = useState(0);
+
 
 
   useEffect(() => {
@@ -36,6 +39,7 @@ export default function Pedidos() {
         }
 
         const data = await response.json();
+        console.log('Pedidos obtenidos:', data.data);
         setPedidos(data.data);
         setPedidosFiltrados(data.data);
       } catch (error) {
@@ -46,7 +50,7 @@ export default function Pedidos() {
     if (loged) {
       getPedidos();
     }
-  }, [loged]);
+  }, [loged, isActualizado]);
 
   useEffect(() => {
     let resultado = [...pedidos];
@@ -83,15 +87,15 @@ export default function Pedidos() {
       case 1:
         return { texto: 'Procesando', clase: 'text-blue-600 bg-blue-100' };
       case 2:
-        return { texto: 'Preparando', clase: 'text-blue-600 bg-red-100' };
+        return { texto: 'Preparando', clase: 'text-blue-600 bg-blue-100' };
       case 3:
-        return { texto: 'Disponible', clase: 'text-blue-600 bg-red-100' };
+        return { texto: 'Disponible', clase: 'text-blue-600 bg-blue-100' };
       case 4:
         return { texto: 'Enviado', clase: 'text-purple-600 bg-purple-100' };
       case 5:
         return { texto: 'Entregado', clase: 'text-green-600 bg-green-100' };
       default:
-        return { texto: 'Desconocido', clase: 'text-gray-600 bg-gray-100' };
+        return { texto: 'Desconocido', clase: 'text-gray-600 bg-red-100' };
     }
   };
 
@@ -104,9 +108,9 @@ export default function Pedidos() {
     { valor: 0, texto: 'Pendiente' },
     { valor: 1, texto: 'Procesando' },
     { valor: 2, texto: 'Preparando' },
-    { valor: 6, texto: 'Disponible' },
-    { valor: 3, texto: 'Enviado' },
-    { valor: 4, texto: 'Entregado' },
+    { valor: 3, texto: 'Disponible' },
+    { valor: 4, texto: 'Enviado' },
+    { valor: 5, texto: 'Entregado' },
 
   ];
 
@@ -206,10 +210,15 @@ export default function Pedidos() {
                             {formatearFecha(pedido.created_at)}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                            {pedido.fecha_entrega ? formatearFecha(pedido.fecha_entrega) : 'Sin fecha'}
+                            {pedido.fecha_entrega ? pedido.fecha_entrega : 'Sin fecha'}
                           </td>
                           <td>
                             <Modal id={pedido.id} />
+                          </td>
+                          <td>
+                            {pedido.estado !== 5 && pedido.estado !== 0 && (
+                              <Modal_editar id={pedido.id} estado={pedido.estado.toString()} setIsActualizado={setIsActualizado} />
+                            )}
                           </td>
                         </tr>
                       );

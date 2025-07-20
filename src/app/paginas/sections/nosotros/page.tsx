@@ -74,7 +74,7 @@ export default function Nosotros() {
 
       const resultado = await savePage({ p_page: "nosotros", p_content: formData, p_content_o: dataOriginal });
 
-      if (resultado?.success == true) {
+      if (resultado?.status == 1) {
         Swal.fire({
           icon: 'success',
           title: 'Éxito',

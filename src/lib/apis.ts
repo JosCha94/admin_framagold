@@ -166,7 +166,7 @@ export async function savePage({ p_page, p_content, p_content_o }: pageProps) {
   }
 
   return {
-    success: data.success,
+    status: data.status,
     message: data.message,
   };
 }

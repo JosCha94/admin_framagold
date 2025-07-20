@@ -17,7 +17,6 @@ export default function User() {
   const [editar, setEditar] = useState(false);
   const [editarPass, setEditarPass] = useState(false);
   const [userData, setUserData] = useState({
-    user: loged?.user || '',
     email: loged?.email || ''
   });
   const [passwordData, setPasswordData] = useState({
@@ -28,7 +27,6 @@ export default function User() {
   useEffect(() => {
     if (loged) {
       setUserData({
-        user: loged.user,
         email: loged.email
       });
     }
@@ -43,7 +41,6 @@ export default function User() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          name: userData.user,
           email: userData.email
         }),
       });
@@ -52,7 +49,6 @@ export default function User() {
 
       if (!response.ok) {
         setUserData({
-          user: loged?.user || '',
           email: loged?.email || ''
         });
         console.error('Error en la solicitud:', data);
@@ -66,7 +62,7 @@ export default function User() {
       // Actualizar el contexto con los nuevos datos
       setLoged({
         ...loged,
-        user: userData.user,
+        user: loged?.user ?? '',
         email: userData.email,
         roles: loged?.roles ?? []
       });
@@ -190,9 +186,8 @@ export default function User() {
           <Input
             type="text"
             className="h-43"
-            value={userData.user}
-            disabled={!editar}
-            onChange={(e) => setUserData({ ...userData, user: e.target.value })}
+            value={loged?.user}
+            disabled
           />
         </div>
         <div ><span className="text-18 font-semibold text-black">Email:</span>

@@ -69,7 +69,7 @@ export default function Farmacovigilancia() {
       const resultado = await savePage({ p_page: "farmacovigilancia", p_content: formData, p_content_o: dataOriginal });
 
 
-      if (resultado?.success == true) {
+      if (resultado?.status == 1) {
         Swal.fire({
           icon: 'success',
           title: 'Éxito',
@@ -138,7 +138,7 @@ export default function Farmacovigilancia() {
 
       {/* ------------------------ BOTON GUARDAR ------------------------ */}
       <div className='md:col-span-2 w-full flex justify-center items-center'>
-        <Button className='h-45 mt-15' variant="boton" size="boton" type="button" onClick={handleGuardar}>
+        <Button className='h-45 mt-15' variant="azul" size="boton" type="button" onClick={handleGuardar}>
           Guardar
         </Button>
       </div>

@@ -72,7 +72,9 @@ export default function Modal({ id }: Props) {
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger>Ver detalles</DialogTrigger>
+      <DialogTrigger className="text-blue-500 hover:underline text-14">
+        Ver detalles
+      </DialogTrigger>
       <DialogContent className="w-auto max-w-4xl">
         <DialogHeader className="hidden">
           <DialogTitle></DialogTitle>
