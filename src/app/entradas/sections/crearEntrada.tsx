@@ -429,61 +429,63 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
       <p>Proveedor:{proveedor}</p>
       <p>Documento: {urlDoc}</p>
       {/* Puedes mostrar los lotes agregados aquí si deseas */}
-      <table className="mt-4 min-w-full border border-gray-300">
-        <thead>
-          <tr className="bg-gray-100">
-            <th className="border px-2 py-1 text-16">Producto</th>
-            <th className="border px-2 py-1 text-16">Presentación</th>
-            <th className="border px-2 py-1 text-16">Marca</th>
-            <th className="border px-2 py-1 text-16">Cantidad</th>
-            <th className="border px-2 py-1 text-16">Precio</th>
-            <th className="border px-2 py-1 text-16">Subtotal</th>
-            <th className="border px-2 py-1 text-16">Lote</th>
-            <th className="border px-2 py-1 text-16">Vencimiento</th>
-            <th className="border px-2 py-1 text-16">Descripción</th>
-            <th className="border px-2 py-1 text-16">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {lotes.map((lote, index) => (
-            <tr key={index} className="hover:bg-gray-50">
-              <td className="border px-2 py-1 text-16">{lote.producto}</td>
-              <td className="border px-2 py-1 text-16">{lote.presentacion}</td>
-              <td className="border px-2 py-1 text-16">{lote.marca}</td>
-              <td className="border px-2 py-1 text-16">{lote.cantidad}</td>
-              <td className="border px-2 py-1 text-16">{lote.precio_unitario}</td>
-              <td className="border px-2 py-1 text-16">{lote.cantidad * lote.precio_unitario}</td>
-              <td className="border px-2 py-1 text-16">{lote.lote}</td>
-              <td className="border px-2 py-1 text-16">{lote.vencimiento}</td>
-              <td className="border px-2 py-1 text-16">{lote.descripcion}</td>
-              <td className="border px-2 py-1 [&_*]:text-16 place-items-center place-content-center">
-
-                <div className="w-fit mx-auto flex items-center">
-                  <Button
-                    variant="amarillo"
-                    size="lg"
-                    onClick={() => {
-                      editarLote(index)
-                      setEditar(index)
-                    }
-                    }
-                  >
-                    Editar
-                  </Button>
-                  <Button
-                    variant="rojo"
-                    size="lg"
-                    onClick={() => eliminarLote(index)}
-                  >
-                    Eliminar
-                  </Button>
-                </div>
-              </td>
+      <div className="md:w-auto w-350 overflow-x-auto">
+        <table className="mt-4 min-w-full border border-gray-300">
+          <thead>
+            <tr className="bg-gray-100">
+              <th className="border px-2 py-1 text-16">Producto</th>
+              <th className="border px-2 py-1 text-16">Presentación</th>
+              <th className="border px-2 py-1 text-16">Marca</th>
+              <th className="border px-2 py-1 text-16">Cantidad</th>
+              <th className="border px-2 py-1 text-16">Precio</th>
+              <th className="border px-2 py-1 text-16">Subtotal</th>
+              <th className="border px-2 py-1 text-16">Lote</th>
+              <th className="border px-2 py-1 text-16">Vencimiento</th>
+              <th className="border px-2 py-1 text-16">Descripción</th>
+              <th className="border px-2 py-1 text-16">Acciones</th>
             </tr>
-          ))}
-        </tbody>
-      </table >
-      <p>Total: {precio}</p>
+          </thead>
+          <tbody>
+            {lotes.map((lote, index) => (
+              <tr key={index} className="hover:bg-gray-50">
+                <td className="border px-2 py-1 text-16">{lote.producto}</td>
+                <td className="border px-2 py-1 text-16">{lote.presentacion}</td>
+                <td className="border px-2 py-1 text-16">{lote.marca}</td>
+                <td className="border px-2 py-1 text-16">{lote.cantidad}</td>
+                <td className="border px-2 py-1 text-16">{lote.precio_unitario}</td>
+                <td className="border px-2 py-1 text-16">{lote.cantidad * lote.precio_unitario}</td>
+                <td className="border px-2 py-1 text-16">{lote.lote}</td>
+                <td className="border px-2 py-1 text-16">{lote.vencimiento}</td>
+                <td className="border px-2 py-1 text-16">{lote.descripcion}</td>
+                <td className="border px-2 py-1 [&_*]:text-16 place-items-center place-content-center">
+
+                  <div className="w-fit mx-auto flex items-center">
+                    <Button
+                      variant="amarillo"
+                      size="lg"
+                      onClick={() => {
+                        editarLote(index)
+                        setEditar(index)
+                      }
+                      }
+                    >
+                      Editar
+                    </Button>
+                    <Button
+                      variant="rojo"
+                      size="lg"
+                      onClick={() => eliminarLote(index)}
+                    >
+                      Eliminar
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table >
+        <p>Total: {precio}</p>
+      </div>
       <Button
         variant="blue"
         size="boton"

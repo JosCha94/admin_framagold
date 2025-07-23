@@ -15,7 +15,7 @@ export const generateMetadata = (): Metadata => {
 export default function Page() {
   return (
     <section>
-      <div className="w-full h-screen flex items-center justify-center bg-white">
+      <div className="w-full min-h-screen pb-20 max-h-auto flex items-center justify-center bg-white">
         <Login />
       </div>
     </section>

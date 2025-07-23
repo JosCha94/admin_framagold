@@ -10,7 +10,7 @@ export default function PageCategorias() {
 
 
   return (
-    <section className="container w-full min-h-[80vh] bg-white2">
+    <section className="container w-full min-h-[80vh] max-h-auto bg-white2 pb-5">
       <div className={`w-full min-h-[80vh]`}>
         {!activa && (
           <div className="h-full md:p-20">

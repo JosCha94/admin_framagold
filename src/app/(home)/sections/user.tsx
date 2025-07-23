@@ -179,7 +179,7 @@ export default function User() {
 
   return (
     <div className="grid md:grid-cols-2 grid-cols-1 gap-10">
-      <h2 className="col-span-2 text-30 text-center">Usuario Logeado</h2>
+      <h2 className="md:col-span-2 text-30 text-center">Usuario Logeado</h2>
       <div className="mx-auto w-300 flex flex-col gap-15">
         <h2 className="text-30 text-center">Datos de usuario</h2>
         <div ><span className="text-18 font-semibold opacity-100">Usuario:</span>

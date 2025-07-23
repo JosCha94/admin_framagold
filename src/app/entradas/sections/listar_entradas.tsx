@@ -25,13 +25,14 @@ interface CustomError {
   code?: string;
 }
 export default function ListarEntradas({ setActiva, reload }: Props) {
-
+  const [isCargando, setIsCargando] = useState(true);
   const [data, setData] = useState<Entrada[]>([]);
   const router = useRouter();
 
   useEffect(() => {
     const fetchData = async () => {
       try {
+        setIsCargando(true);
         const response = await fetch('http://localhost:8000/api/entrada', {
           method: 'GET',
           credentials: 'include',
@@ -49,9 +50,9 @@ export default function ListarEntradas({ setActiva, reload }: Props) {
             code: jsonData.code || null,
           };
         }
-
+        setIsCargando(false);
         setData(jsonData.data);
-
+        setIsCargando(jsonData.data.length === 0);
       } catch (error) {
         console.error('Error:', error);
         const err = error as CustomError;
@@ -110,7 +111,11 @@ export default function ListarEntradas({ setActiva, reload }: Props) {
               ))
             ) : (
               <tr>
-                <td colSpan={7} className="text-center py-4">No hay datos disponibles.</td>
+                {isCargando ? (
+                  <td colSpan={7} className="text-center py-4">Cargando...</td>
+                ) : (
+                  <td colSpan={7} className="text-center py-4">No hay datos disponibles.</td>
+                )}
               </tr>
             )}
           </tbody>

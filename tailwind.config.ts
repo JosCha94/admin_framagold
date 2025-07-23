@@ -17,11 +17,11 @@ export default {
         center: true, // Centra automáticamente el contenedor
         padding: "1rem", // Agrega un padding predeterminado
         screens: {
-          sm: "100%", // Ancho máximo para pantallas pequeñas
-          md: calc(768), // Ancho máximo para pantallas medianas
-          lg: calc(1024), // Ancho máximo para pantallas grandes
-          xl: calc(1280), // Ancho máximo para pantallas extra grandes
-          "2xl": calc(1440), // Ancho máximo para pantallas muy grandes
+          sm: "640px",
+          md: "768px",
+          lg: "1024px",
+          xl: "1280px",
+          "2xl": "1400px",
         },
       },
       fontSize: {
@@ -95,5 +95,5 @@ export default {
       },
     },
   },
-  plugins: [calcPlugin, require("tailwindcss-animate")],
+  plugins: [calcPlugin],
 } satisfies Config;
