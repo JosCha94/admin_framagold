@@ -31,6 +31,7 @@ export default function ListarUsersRol({ setActiva, reload, setReload, crearUser
     last_name_m: string;
     estado: number;
     roles: string
+    estado_rol: number;
   }
 
   const { setLoged } = useAuth();
@@ -145,7 +146,7 @@ export default function ListarUsersRol({ setActiva, reload, setReload, crearUser
       });
 
       const result = await response.json();
-
+      console.log('Respuesta del servidor:', result);
       if (!response.ok) {
         throw {
           status: response.status,
@@ -183,7 +184,7 @@ export default function ListarUsersRol({ setActiva, reload, setReload, crearUser
       Swal.fire({
         icon: 'error',
         title: 'Error',
-        text: error instanceof Error ? error.message : 'Error al desactivar el rol',
+        text: err?.message || 'Error al desactivar el rol',
         confirmButtonText: 'Aceptar'
       });
     }

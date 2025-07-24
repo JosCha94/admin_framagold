@@ -6,10 +6,16 @@ import Farmacovigilancia from "./farmacovigilancia/page";
 import Contacto from "./contacto/page";
 import { useState } from "react";
 import TerminosCondiciones from "./terminos-condiciones/page";
+import { useAuth } from "@/context/AuthContext";
 
 
 export default function Pages() {
   const [activePage, setActivePage] = useState("home");
+  const { loged } = useAuth();
+
+  if (loged?.roles?.some(role => role == 1) && loged?.roles?.some(role => role == 3)) {
+    return;
+  }
   return (
     <section className="container bg-white2">
       <div className="w-full min-h-screen max-h-auto py-50 bg-white2 flex md:flex-row flex-col">

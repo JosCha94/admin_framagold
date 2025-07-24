@@ -55,7 +55,7 @@ export default function Lotes({ productoId }: LotesProps) {
     descripcion: ""
   });
 
-  const { setLoged } = useAuth();
+  const { setLoged, loged } = useAuth();
   const router = useRouter();
 
   const iniciarEdicion = (lote: Lote) => {
@@ -319,45 +319,51 @@ export default function Lotes({ productoId }: LotesProps) {
                 {editandoLote === lote.id ? (
                   // Modo edición
                   <div className="space-y-2 mt-2">
-                    <div>
-                      <label className="block text-sm font-medium">Descripción:</label>
-                      <Input
-                        type="text"
-                        value={datosEdicion.descripcion}
-                        onChange={(e) => setDatosEdicion({
-                          ...datosEdicion,
-                          descripcion: e.target.value
-                        })}
-                        className="h-28"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium">Precio:</label>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        value={datosEdicion.precio_venta}
-                        onChange={(e) => setDatosEdicion({
-                          ...datosEdicion,
-                          precio_venta: parseFloat(e.target.value) || 0
-                        })}
-                        className="h-28"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium">Estado:</label>
-                      <select
-                        value={datosEdicion.estado}
-                        onChange={(e) => setDatosEdicion({
-                          ...datosEdicion,
-                          estado: parseInt(e.target.value)
-                        })}
-                        className="w-full p-2 border rounded h-28"
-                      >
-                        <option value={1}>Activo</option>
-                        <option value={0}>Inactivo</option>
-                      </select>
-                    </div>
+                    {(loged?.roles?.some(role => role == 1) || loged?.roles?.some(role => role == 6)) && (
+                      <>
+                        <div>
+                          <label className="block text-sm font-medium">Descripción:</label>
+                          <Input
+                            type="text"
+                            value={datosEdicion.descripcion}
+                            onChange={(e) => setDatosEdicion({
+                              ...datosEdicion,
+                              descripcion: e.target.value
+                            })}
+                            className="h-28"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium">Precio:</label>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            value={datosEdicion.precio_venta}
+                            onChange={(e) => setDatosEdicion({
+                              ...datosEdicion,
+                              precio_venta: parseFloat(e.target.value) || 0
+                            })}
+                            className="h-28"
+                          />
+                        </div>
+                      </>
+                    )}
+                    {(loged?.roles?.some(role => role == 1) || loged?.roles?.some(role => role == 5)) && (
+                      <div>
+                        <label className="block text-sm font-medium">Estado:</label>
+                        <select
+                          value={datosEdicion.estado}
+                          onChange={(e) => setDatosEdicion({
+                            ...datosEdicion,
+                            estado: parseInt(e.target.value)
+                          })}
+                          className="w-full p-2 border rounded h-28"
+                        >
+                          <option value={1}>Activo</option>
+                          <option value={0}>Inactivo</option>
+                        </select>
+                      </div>
+                    )}
                     <div className="flex gap-2 mt-3">
                       <Button
                         variant="azul"

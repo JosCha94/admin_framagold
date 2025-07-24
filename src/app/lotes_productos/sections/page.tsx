@@ -27,12 +27,18 @@ export default function PageLotesProductos() {
   const [crearProducto, setCrearProducto] = useState(false)
   const [verLotes, setVerLotes] = useState(false);
   const [reload, setReload] = useState(0);
-  const { setLoged } = useAuth();
+  const { setLoged, loged } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
 
     const obtenerDatos = async () => {
+      // if (loged?.roles?.some(role => role == 1) && loged?.roles?.some(role => role == 6)) {
+      //   return;
+      // }
+      if (!loged?.roles?.some(role => role == 1) && !loged?.roles?.some(role => role == 5) && !loged?.roles?.some(role => role == 6)) {
+        return;
+      }
       try {
         const resultado = await obtenerCategorias();
         setCategorias(resultado.map((cat: { id: number; nombre: string }) => ({
@@ -63,7 +69,9 @@ export default function PageLotesProductos() {
     obtenerDatos();
   }, []);
 
-
+  if (!loged?.roles?.some(role => role == 1) && !loged?.roles?.some(role => role == 5) && !loged?.roles?.some(role => role == 6)) {
+    return;
+  }
   return (
     <>
       <section className="container py-30 min-h-screen max-h-auto">

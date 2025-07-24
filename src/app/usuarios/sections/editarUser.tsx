@@ -47,8 +47,8 @@ export default function EditarUser({ activa, setActiva, setReload }: Props) {
 
   const handleGuardar = async (user: number) => {
     try {
-      const response = await fetch('http://localhost:8000/api/usuarios/desactivar_user_admin', {
-        method: 'POST',
+      const response = await fetch('http://localhost:8000/api/user/desactivar_user_admin', {
+        method: 'DELETE',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user }),

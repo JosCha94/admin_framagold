@@ -22,11 +22,14 @@ export default function PageUsersRol() {
   const [crearUser, setCrearUser] = useState(false);
   const [roles, setRoles] = useState<Role[]>([]);
 
-  const { setLoged } = useAuth();
+  const { loged, setLoged } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
     const obtenerDatos = async () => {
+      if (!loged?.roles?.some(role => role == 1)) {
+        return;
+      }
       try {
         const resultado = await obtenerRoles();
         setRoles(resultado || [])
@@ -48,12 +51,17 @@ export default function PageUsersRol() {
           });
           return;
         }
-        Swal.fire('Error', 'Hubo un error al listar las marcas', 'error');
+        Swal.fire('Error', 'Hubo un error al listar los usuarios', 'error');
       }
     };
 
     obtenerDatos();
   }, []);
+
+  // console.log('Roles:', loged?.roles);
+  if (!loged?.roles?.some(role => role == 1)) {
+    return;
+  }
 
   return (
     <section className="container w-full md:min-h-[80vh] bg-white2">

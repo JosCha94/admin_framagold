@@ -40,7 +40,7 @@ interface CustomError {
 export default function Productos({ setBuscarProductos, buscarProductos, categoriaId, setProductoId, productoId, setProductos, productos, setEditarProducto, editarProducto, reload, verLotes, setVerLotes, crearProducto, setCrearProducto }: ProductosProps) {
 
 
-  const { setLoged } = useAuth();
+  const { setLoged, loged } = useAuth();
   const router = useRouter();
   const [productosFiltrados, setProductosFiltrados] = useState<Producto[]>([]);
   // Obtener productos de la API
@@ -133,26 +133,31 @@ export default function Productos({ setBuscarProductos, buscarProductos, categor
 
 
       <div className='flex mt-40'>
-        {categoriaId ? (
-          <Button
-            onClick={() => setCrearProducto(!crearProducto)}
-            className='w-[50%]'
-            variant="blue"
-            size="boton"
-            type="submit">
-            {crearProducto == true ? 'Ocultar ' : ''}Crear producto
-          </Button>
-        ) : ('')}
-        {productoId ? (
-          <>
+        {(loged?.roles?.some(role => role == 1) || loged?.roles?.some(role => role == 6)) && (
+          categoriaId ? (
             <Button
-              onClick={() => setEditarProducto(!editarProducto)}
+              onClick={() => setCrearProducto(!crearProducto)}
               className='w-[50%]'
               variant="blue"
               size="boton"
-              type="submit">
-              {editarProducto == true ? 'Ocultar ' : ''}Editar producto
+              type="submit"
+            >
+              {crearProducto === true ? 'Ocultar ' : ''}Crear producto
             </Button>
+          ) : null
+        )}
+        {productoId ? (
+          <>
+            {(loged?.roles?.some(role => role == 1) || loged?.roles?.some(role => role == 6)) && (
+              <Button
+                onClick={() => setEditarProducto(!editarProducto)}
+                className='w-[50%]'
+                variant="blue"
+                size="boton"
+                type="submit">
+                {editarProducto == true ? 'Ocultar ' : ''}Editar producto
+              </Button>
+            )}
             <Button
               onClick={() => setVerLotes(!verLotes)}
               className='w-[50%]'

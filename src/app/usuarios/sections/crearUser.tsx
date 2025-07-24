@@ -152,8 +152,8 @@ export default function CrearUser({ setReload, setCrearUser, crearUser, roles }:
 
       if (err.message && err.message.toLowerCase().includes('email')) {
         mensaje = 'Ya existe un registro con ese email.';
-      } else if (err.message && err.message.toLowerCase().includes('ruc')) {
-        mensaje = 'Este Ruc ya está registrado, pongase en contacto con nosotros si es dueño de ese Ruc.';
+      } else if (err.message && err.message.toLowerCase().includes('dni')) {
+        mensaje = 'Este DNI ya está registrado, pongase en contacto con nosotros si es dueño de ese DNI.';
       } else if (err.message) {
         mensaje = err.message;
       }
@@ -169,7 +169,7 @@ export default function CrearUser({ setReload, setCrearUser, crearUser, roles }:
           <form onSubmit={(event) => {
             event.preventDefault();
           }}>
-            <div className={`mx-auto  ${form.dni ? 'w-800 md:grid md:grid-cols-3 flex flex-col' : 'md:w-300 w-full flex flex-col'} gap-15`}>
+            <div className={`mx-auto  ${form.dni ? 'md:w-800 w-full md:grid md:grid-cols-3 flex flex-col' : 'md:w-300 w-full flex flex-col'} gap-15`}>
               <h2 className="text-30 text-center md:col-span-3 col-span-1">Crear una cuenta</h2>
 
               {!form.dni && (
@@ -220,7 +220,7 @@ export default function CrearUser({ setReload, setCrearUser, crearUser, roles }:
                     type="email"
                     placeholder="Email"
                     className="h-45"
-                    pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
+                    pattern="^[a-zA-Z0-9]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                     required

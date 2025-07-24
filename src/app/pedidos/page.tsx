@@ -113,7 +113,9 @@ export default function Pedidos() {
     { valor: 5, texto: 'Entregado' },
 
   ];
-
+  if (!loged?.roles?.some(role => role == 1) && !loged?.roles?.some(role => role == 4) && !loged?.roles?.some(role => role == 5)) {
+    return;
+  }
   return (
     loged && (
       <div className="h-full ">

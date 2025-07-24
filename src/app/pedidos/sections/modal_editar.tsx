@@ -27,14 +27,14 @@ interface Props {
   estado: string;
   setIsActualizado: React.Dispatch<React.SetStateAction<number>>;
 }
-
-const estados = [
-  { estado: '1', texto: 'Procesando' },
-  { estado: '2', texto: 'Preparando' },
-  { estado: '3', texto: 'Disponible' },
-  { estado: '4', texto: 'Enviado' },
-  { estado: '5', texto: 'Entregado' }
-];
+let estados: { estado: string; texto: string }[] = [];
+// const estados = [
+//   { estado: '1', texto: 'Procesando' },
+//   { estado: '2', texto: 'Preparando' },
+//   { estado: '3', texto: 'Disponible' },
+//   { estado: '4', texto: 'Enviado' },
+//   { estado: '5', texto: 'Entregado' }
+// ];
 
 interface CustomError {
   status?: number;
@@ -48,7 +48,26 @@ export default function Modal_editar({ id, estado, setIsActualizado }: Props) {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   const router = useRouter();
-  const { setLoged } = useAuth();
+  const { setLoged, loged } = useAuth();
+
+
+
+
+  if (loged?.roles?.some(role => role == 1 || role == 5)) {
+    estados = [
+      { estado: '1', texto: 'Procesando' },
+      { estado: '2', texto: 'Preparando' },
+      { estado: '3', texto: 'Disponible' },
+    ];
+  }
+
+  if (loged?.roles?.some(role => role == 1 || role == 4)) {
+    estados = [
+      { estado: '3', texto: 'Disponible' },
+      { estado: '4', texto: 'Enviado' },
+      { estado: '5', texto: 'Entregado' }
+    ];
+  }
 
   useEffect(() => {
     if (isEditModalOpen) {
@@ -154,16 +173,18 @@ export default function Modal_editar({ id, estado, setIsActualizado }: Props) {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
-              <label className="text-18 font-semibold text-gray-700">Fecha de entrega:</label>
-              <Input
-                type="date"
-                value={fechaEntrega}
-                onChange={(e) => setFechaEntrega(e.target.value)}
-                className="w-full h-45 border border-gray-300 rounded-md p-2"
-              />
-            </div>
-
+            { }
+            {(loged?.roles?.some(role => role == 1 || role == 4)) && (
+              <div className="space-y-2">
+                <label className="text-18 font-semibold text-gray-700">Fecha de entrega:</label>
+                <Input
+                  type="date"
+                  value={fechaEntrega}
+                  onChange={(e) => setFechaEntrega(e.target.value)}
+                  className="w-full h-45 border border-gray-300 rounded-md p-2"
+                />
+              </div>
+            )}
             {/* Botones */}
             <div className="flex justify-end space-x-2 pt-4">
               <Button

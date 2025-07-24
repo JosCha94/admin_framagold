@@ -2,13 +2,16 @@
 import { useState } from "react";
 import ListarEntradas from "./listar_entradas";
 import CrearEntrada from "./crearEntrada";
-
+import { useAuth } from "@/context/AuthContext";
 
 export default function PageCategorias() {
   const [activa, setActiva] = useState(false);
   const [reload, setReload] = useState(0);
+  const { loged } = useAuth();
 
-
+  if (!loged?.roles?.some(role => role == 1) && !loged?.roles?.some(role => role == 5)) {
+    return;
+  }
   return (
     <section className="container w-full min-h-[80vh] max-h-auto bg-white2 pb-5">
       <div className={`w-full min-h-[80vh]`}>
