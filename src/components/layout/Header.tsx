@@ -25,7 +25,7 @@ const Header = () => {
             className="h-70 w-auto"
           />
         </Link>
-        <div className="md:flex gap-20 [&_a]:text-black [&_a]:text-20 [&_a]:font-500 hidden ">
+        {/* <div className="md:flex gap-20 [&_a]:text-black [&_a]:text-20 [&_a]:font-500 hidden ">
           <Link href="/">Home</Link>
           {(loged?.roles?.some(role => role == 1) || loged?.roles?.some(role => role == 3)) && (
             <Link href="/paginas">Paginas</Link>
@@ -34,7 +34,10 @@ const Header = () => {
             <>
               <Link href="/categorias">Categorias</Link>
               <Link href="/presentaciones">Presentaciones</Link>
+              <Link href="/presentaciones_comerciales">Presentaciones Comerciales</Link>
               <Link href="/marcas">Marcas</Link>
+              <Link href="/formas_farmaceuticas">Formas Farmaceuticas</Link>
+              <Link href="/unidades_medida">Unidades de Medida</Link>
             </>
           )}
           {(loged?.roles?.some(role => role == 1) || loged?.roles?.some(role => role == 5) || loged?.roles?.some(role => role == 6)) && (
@@ -50,8 +53,8 @@ const Header = () => {
             && (
               <Link href="/usuarios">Usuarios</Link>
             )}
-        </div>
-        <div className="md:hidden block items-center relative">
+        </div> */}
+        <div className=" block items-center relative">
           <button className="p-2 btn_open_menu"
             onClick={toggleMenu}
             aria-label="Abrir menú de navegación"
@@ -63,10 +66,10 @@ const Header = () => {
               height={32}
             />
           </button>
-          <div className={`absolute z-50 top-[-29] w-screen min-h-screen max-h-auto bg-white shadow-lg p-4 menu_mobile md:hidden block transition-transform duration-300 ease-in-out ${isMenuOpen ? 'right-[-12] translate-x-0' : 'right-[-390] translate-x-full'
+          <div className={`absolute z-50 top-[-23] md:w-450 w-screen min-h-full bg-white shadow-lg p-4 menu_mobile  transition-transform duration-300 ease-in-out ${isMenuOpen ? 'block md:right-[-44] right-[-16] translate-x-0' : 'hidden right-[-390] translate-x-full'
             }`}>
             <div className="container  w-full h-90 flex justify-between items-center font-700  ">
-              <Link href="/" className="logo">
+              <Link href="/" className="logo md:hidden block">
                 <Image
                   src="/fg_logo.png"
                   alt="Farmagold Logo"
@@ -75,6 +78,7 @@ const Header = () => {
                   className="h-70 w-auto"
                 />
               </Link>
+              <div className="md:block hidden"> </div>
               <button className="p-2"
                 onClick={toggleMenu}
                 aria-label="Cerrar menú de navegación"
@@ -87,7 +91,7 @@ const Header = () => {
                 />
               </button>
             </div>
-            <div className="grid justify-center items-center gap-20 [&_a]:text-black [&_a]:text-30 [&_a]:font-semibold  mt-20 [&_*]:text-center h-screen">
+            <div className="grid justify-center items-center gap-20 [&_a]:text-black [&_a]:text-30 [&_a]:font-semibold  mt-20 [&_*]:text-center h-full">
               <Link href="/" onClick={toggleMenu}>Home</Link>
               {(loged?.roles?.some(role => role == 1) || loged?.roles?.some(role => role == 3)) && (
                 <Link href="/paginas" onClick={toggleMenu}>Paginas</Link>
@@ -96,7 +100,12 @@ const Header = () => {
                 <>
                   <Link href="/categorias" onClick={toggleMenu}>Categorias</Link>
                   <Link href="/presentaciones" onClick={toggleMenu}>Presentaciones</Link>
+                  <Link href="/presentaciones_comerciales" onClick={toggleMenu}>Presentaciones Comerciales</Link>
                   <Link href="/marcas" onClick={toggleMenu}>Marcas</Link>
+                  <Link href="/formas_farmaceuticas" onClick={toggleMenu}>Formas Farmaceuticas</Link>
+                  <Link href="/unidades_medida" onClick={toggleMenu}>Unidades de Medida</Link>
+                  <Link href="/proveedores" onClick={toggleMenu}>Proveedores</Link>
+
                 </>
               )}
               {(loged?.roles?.some(role => role == 1) || loged?.roles?.some(role => role == 5) || loged?.roles?.some(role => role == 6)) && (

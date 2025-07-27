@@ -12,7 +12,7 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body>
-        <div className="w-screen overflow-hidden">
+        <div className="w-full overflow-x-hidden">
           <AuthProvider>
             <Header />
             {children}

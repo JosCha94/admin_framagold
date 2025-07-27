@@ -13,7 +13,7 @@ import {
 import Swal from 'sweetalert2';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from "react";
-import { obtenerPresentaciones, obtenerProductos, obtenerMarcas } from '@/lib/apis';
+import { obtenerPresentaciones, obtenerProductos, obtenerMarcas, obtenerPresentacionesComerciales, obtenerFormasFarmaceuticas, obtenerUnidadesMedida } from '@/lib/apis';
 
 interface Props {
   setActiva: React.Dispatch<React.SetStateAction<boolean>>;
@@ -43,6 +43,9 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
   const [editar, setEditar] = useState<number | null>(null);
   const [productos, setProductos] = useState<{ id: number; nombre: string }[]>([])
   const [presentaciones, setPresentaciones] = useState<{ id: number; nombre: string; estado: number }[]>([]);
+  const [presentacionesComerciales, setPresentacionesComerciales] = useState<{ id: number; nombre: string; estado: number }[]>([]);
+  const [formasFarmaceuticas, setFormasFarmaceuticas] = useState<{ id: number; nombre: string; estado: number }[]>([]);
+  const [unidadesMedida, setUnidadesMedida] = useState<{ id: number; nombre: string; abreviacion: string; estado: number }[]>([]);
   const [marcas, setMarcas] = useState<{ id: number; nombre: string; estado: number }[]>([]);
 
   const [loteTemp, setLoteTemp] = useState({
@@ -53,16 +56,24 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
     precio_unitario: 0,
     lote: '',
     vencimiento: '',
-    descripcion: ''
+    descripcion: '',
+    presentacion_comercial: 0,
+    cantidad_presentacion: 0,
+    forma_farmaceutica: 0,
+    unidad_medida: 0,
+    concentracion: 0,
   });
 
   useEffect(() => {
     const obtenerDatos = async () => {
       try {
-        const [productos, presentaciones, marcas] = await Promise.all([
+        const [productos, presentaciones, marcas, presentaciones_comercial, formas_farmaceuticas, unidades_medida] = await Promise.all([
           obtenerProductos(),
           obtenerPresentaciones(),
           obtenerMarcas(),
+          obtenerPresentacionesComerciales(),
+          obtenerFormasFarmaceuticas(),
+          obtenerUnidadesMedida(),
         ]);
 
         // Filtrar productos únicos por ID
@@ -74,6 +85,10 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
         setProductos(productosUnicos);
         setPresentaciones(presentaciones);
         setMarcas(marcas);
+        setPresentacionesComerciales(presentaciones_comercial);
+        setFormasFarmaceuticas(formas_farmaceuticas);
+        setUnidadesMedida(unidades_medida);
+        console.log(unidadesMedida);
 
       } catch (error) {
         console.error('Error:', error);
@@ -101,7 +116,7 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
 
 
   const agregarLote = () => {
-    if (!loteTemp.producto || !loteTemp.presentacion || !loteTemp.marca || !loteTemp.cantidad || !loteTemp.precio_unitario || !loteTemp.lote || !loteTemp.vencimiento || !loteTemp.descripcion) {
+    if (!loteTemp.producto || !loteTemp.presentacion || !loteTemp.marca || !loteTemp.cantidad || !loteTemp.precio_unitario || !loteTemp.lote || !loteTemp.vencimiento || !loteTemp.descripcion || !loteTemp.presentacion_comercial || !loteTemp.cantidad_presentacion || !loteTemp.forma_farmaceutica || !loteTemp.unidad_medida || !loteTemp.concentracion) {
       Swal.fire("Error", "Completa todos los campos del lote", "error");
       return;
     }
@@ -115,7 +130,12 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
       precio_unitario: 0,
       lote: '',
       vencimiento: '',
-      descripcion: ''
+      descripcion: '',
+      presentacion_comercial: 0,
+      cantidad_presentacion: 0,
+      forma_farmaceutica: 0,
+      unidad_medida: 0,
+      concentracion: 0,
     });
   };
 
@@ -147,7 +167,12 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
 
         const data = await response.json();
         if (!response.ok) {
-          throw new Error(data.message || response.statusText);
+          // throw new Error(data.message || response.statusText);
+          throw {
+            status: response.status,
+            message: data?.mensaje || response.statusText,
+            code: data?.code || undefined,
+          }
         }
 
 
@@ -226,7 +251,12 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
         precio_unitario: 0,
         lote: '',
         vencimiento: '',
-        descripcion: ''
+        descripcion: '',
+        presentacion_comercial: 0,
+        cantidad_presentacion: 0,
+        forma_farmaceutica: 0,
+        unidad_medida: 0,
+        concentracion: 0,
       });
       setEditar(null);
     }
@@ -272,52 +302,12 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
             <SelectTrigger id="producto" className="w-full h-30">
               <SelectValue placeholder="Selecciona un producto" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="max-h-160 overflow-y-auto">
               <SelectGroup className="bg-white">
                 <SelectLabel>Productos</SelectLabel>
                 {productos.map((producto, index) => (
                   <SelectItem key={index} value={producto.id.toString()}>
                     {producto.nombre}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </div>
-        <div>
-          <Label htmlFor="presentacion">Presentación</Label>
-          <Select
-            value={loteTemp.presentacion.toString()}
-            onValueChange={(value) => setLoteTemp(prev => ({ ...prev, presentacion: Number(value) }))}>
-            <SelectTrigger id="presentacion" className="w-full h-30">
-              <SelectValue placeholder="Selecciona una presentación" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup className="bg-white">
-                <SelectLabel>Presentaciones</SelectLabel>
-                {presentaciones.map((present, index) => (
-                  <SelectItem key={index} value={present.id.toString()}>
-                    {present.nombre}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </div>
-        <div>
-          <Label htmlFor="marca">Marca</Label>
-          <Select
-            value={loteTemp.marca.toString()}
-            onValueChange={(value) => setLoteTemp(prev => ({ ...prev, marca: Number(value) }))}>
-            <SelectTrigger id="marca" className="w-full h-30">
-              <SelectValue placeholder="Selecciona una marca" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup className="bg-white">
-                <SelectLabel>Marcas</SelectLabel>
-                {marcas.map((present, index) => (
-                  <SelectItem key={index} value={present.id.toString()}>
-                    {present.nombre}
                   </SelectItem>
                 ))}
               </SelectGroup>
@@ -333,6 +323,126 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
             value={loteTemp.cantidad}
             onChange={(e) => setLoteTemp(prev => ({ ...prev, cantidad: Number(e.target.value) }))}
           />
+        </div>
+        <div>
+          <Label htmlFor="marca">Marca</Label>
+          <Select
+            value={loteTemp.marca.toString()}
+            onValueChange={(value) => setLoteTemp(prev => ({ ...prev, marca: Number(value) }))}>
+            <SelectTrigger id="marca" className="w-full h-30">
+              <SelectValue placeholder="Selecciona una marca" />
+            </SelectTrigger>
+            <SelectContent className="max-h-160 overflow-y-auto">
+              <SelectGroup className="bg-white">
+                <SelectLabel>Marcas</SelectLabel>
+                {marcas.map((present, index) => (
+                  <SelectItem key={index} value={present.id.toString()}>
+                    {present.nombre}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label htmlFor="presentacion">Presentación</Label>
+          <Select
+            value={loteTemp.presentacion.toString()}
+            onValueChange={(value) => setLoteTemp(prev => ({ ...prev, presentacion: Number(value) }))}>
+            <SelectTrigger id="presentacion" className="w-full h-30">
+              <SelectValue placeholder="Selecciona una presentación" />
+            </SelectTrigger>
+            <SelectContent className="max-h-160 overflow-y-auto">
+              <SelectGroup className="bg-white">
+                <SelectLabel>Presentaciones</SelectLabel>
+                {presentaciones.map((present, index) => (
+                  <SelectItem key={index} value={present.id.toString()}>
+                    {present.nombre}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label htmlFor="cantidad_presentacion">Cantidad por presentación</Label>
+          <Input
+            id="cantidad_presentacion"
+            className="h-30"
+            type="number"
+            value={loteTemp.cantidad_presentacion}
+            onChange={(e) => setLoteTemp(prev => ({ ...prev, cantidad_presentacion: Number(e.target.value) }))}
+          />
+        </div>
+        <div>
+          <Label htmlFor="presentacion_comercial">Presentación comercial</Label>
+          <Select
+            value={loteTemp.presentacion_comercial.toString()}
+            onValueChange={(value) => setLoteTemp(prev => ({ ...prev, presentacion_comercial: Number(value) }))}>
+            <SelectTrigger id="presentacion_comercial" className="w-full h-30">
+              <SelectValue placeholder="Selecciona una presentación comercial" />
+            </SelectTrigger>
+            <SelectContent className="max-h-160 overflow-y-auto">
+              <SelectGroup className="bg-white">
+                <SelectLabel>Presentaciones</SelectLabel>
+                {presentacionesComerciales.map((present, index) => (
+                  <SelectItem key={index} value={present.id.toString()}>
+                    {present.nombre}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label htmlFor="forma_farmaceutica">Forma farmacéutica</Label>
+          <Select
+            value={loteTemp.forma_farmaceutica.toString()}
+            onValueChange={(value) => setLoteTemp(prev => ({ ...prev, forma_farmaceutica: Number(value) }))}>
+            <SelectTrigger id="forma_farmaceutica" className="w-full h-30">
+              <SelectValue placeholder="Selecciona una forma farmacéutica" />
+            </SelectTrigger>
+            <SelectContent className="max-h-160 overflow-y-auto">
+              <SelectGroup className="bg-white">
+                <SelectLabel>Formas farmacéuticas</SelectLabel>
+                {formasFarmaceuticas.map((present, index) => (
+                  <SelectItem key={index} value={present.id.toString()}>
+                    {present.nombre}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label htmlFor="concentracion">Concentración</Label>
+          <Input
+            id="concentracion"
+            className="h-30"
+            type="number"
+            value={loteTemp.concentracion}
+            onChange={(e) => setLoteTemp(prev => ({ ...prev, concentracion: Number(e.target.value) }))}
+          />
+        </div>
+        <div>
+          <Label htmlFor="unidad_medida">Unidad de medida</Label>
+          <Select
+            value={loteTemp.unidad_medida.toString()}
+            onValueChange={(value) => setLoteTemp(prev => ({ ...prev, unidad_medida: Number(value) }))}>
+            <SelectTrigger id="unidad_medida" className="w-full h-30">
+              <SelectValue placeholder="Selecciona una unidad de medida" />
+            </SelectTrigger>
+            <SelectContent className="max-h-160 overflow-y-auto">
+              <SelectGroup className="bg-white">
+                <SelectLabel>Unidades de medida</SelectLabel>
+                {unidadesMedida.map((present, index) => (
+                  <SelectItem key={index} value={present.id.toString()}>
+                    {present.abreviacion}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
         </div>
         <div>
           <Label htmlFor="precio_unitario">Precio unitario</Label>
@@ -417,7 +527,12 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
                 precio_unitario: 0,
                 lote: '',
                 vencimiento: '',
-                descripcion: ''
+                descripcion: '',
+                presentacion_comercial: 0,
+                cantidad_presentacion: 0,
+                forma_farmaceutica: 0,
+                unidad_medida: 0,
+                concentracion: 0,
               });
             }}
           >
@@ -434,10 +549,15 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
           <thead>
             <tr className="bg-gray-100">
               <th className="border px-2 py-1 text-16">Producto</th>
-              <th className="border px-2 py-1 text-16">Presentación</th>
-              <th className="border px-2 py-1 text-16">Marca</th>
               <th className="border px-2 py-1 text-16">Cantidad</th>
-              <th className="border px-2 py-1 text-16">Precio</th>
+              <th className="border px-2 py-1 text-16">Marca</th>
+              <th className="border px-2 py-1 text-16">Presentación</th>
+              <th className="border px-2 py-1 text-16">Cant. presentación</th>
+              <th className="border px-2 py-1 text-16">P. comercial</th>
+              <th className="border px-2 py-1 text-16">Forma farmacéutica</th>
+              <th className="border px-2 py-1 text-16">Concentración</th>
+              <th className="border px-2 py-1 text-16">Unidad de medida</th>
+              <th className="border px-2 py-1 text-16">Precio unitario</th>
               <th className="border px-2 py-1 text-16">Subtotal</th>
               <th className="border px-2 py-1 text-16">Lote</th>
               <th className="border px-2 py-1 text-16">Vencimiento</th>
@@ -449,9 +569,14 @@ export default function CrearEntrada({ setActiva, setReload }: Props) {
             {lotes.map((lote, index) => (
               <tr key={index} className="hover:bg-gray-50">
                 <td className="border px-2 py-1 text-16">{lote.producto}</td>
-                <td className="border px-2 py-1 text-16">{lote.presentacion}</td>
-                <td className="border px-2 py-1 text-16">{lote.marca}</td>
                 <td className="border px-2 py-1 text-16">{lote.cantidad}</td>
+                <td className="border px-2 py-1 text-16">{lote.marca}</td>
+                <td className="border px-2 py-1 text-16">{lote.presentacion}</td>
+                <td className="border px-2 py-1 text-16">{lote.cantidad_presentacion}</td>
+                <td className="border px-2 py-1 text-16">{lote.presentacion_comercial}</td>
+                <td className="border px-2 py-1 text-16">{lote.forma_farmaceutica}</td>
+                <td className="border px-2 py-1 text-16">{lote.concentracion}</td>
+                <td className="border px-2 py-1 text-16">{lote.unidad_medida}</td>
                 <td className="border px-2 py-1 text-16">{lote.precio_unitario}</td>
                 <td className="border px-2 py-1 text-16">{lote.cantidad * lote.precio_unitario}</td>
                 <td className="border px-2 py-1 text-16">{lote.lote}</td>

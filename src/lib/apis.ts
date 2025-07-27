@@ -78,6 +78,75 @@ export async function obtenerPresentaciones() {
   return jsonData.data;
 }
 
+export async function obtenerPresentacionesComerciales() {
+  const response = await fetch(
+    "http://localhost:8000/api/presentaciones_comercial/listar",
+    {
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    }
+  );
+
+  const jsonData = await response.json();
+
+  if (!response.ok) {
+    throw {
+      status: response.status,
+      message: jsonData.message || response.statusText,
+    };
+  }
+
+  return jsonData.data;
+}
+
+export async function obtenerFormasFarmaceuticas() {
+  const response = await fetch(
+    "http://localhost:8000/api/formas_farmaceuticas/listar",
+    {
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    }
+  );
+
+  const jsonData = await response.json();
+
+  if (!response.ok) {
+    throw {
+      status: response.status,
+      message: jsonData.message || response.statusText,
+    };
+  }
+
+  return jsonData.data;
+}
+
+export async function obtenerUnidadesMedida() {
+  const response = await fetch(
+    "http://localhost:8000/api/unidades_medida/listar",
+    {
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    }
+  );
+
+  const jsonData = await response.json();
+
+  if (!response.ok) {
+    throw {
+      status: response.status,
+      message: jsonData.message || response.statusText,
+    };
+  }
+
+  return jsonData.data;
+}
+
 export async function obtenerMarcas() {
   const response = await fetch("http://localhost:8000/api/marcas/listar", {
     credentials: "include",
