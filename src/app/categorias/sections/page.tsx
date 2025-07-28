@@ -18,7 +18,7 @@ export default function PageCategorias() {
       <div className="w-full min-h-[80vh] grid md:grid-cols-2 grid-cols-1 gap-4">
         <div className="h-full md:p-20">
           <h2 className="md:pl-150 flex md:justify-start justify-center">Categorias</h2>
-          <div className="mt-20">
+          <div className="mt-20 ">
             <ListarCategorias setActiva={setActiva} reload={reload} />
           </div>
         </div>

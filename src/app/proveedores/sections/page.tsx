@@ -22,7 +22,7 @@ export default function PageProveedores() {
             <ListarProveedores setActiva={setActiva} reload={reload} />
           </div>
         </div>
-        <div className="h-full md:p-20">
+        <div className="h-full md:p-20 pb-20">
           <EditarProveedor activa={activa} setActiva={setActiva} setReload={setReload} />
         </div>
 

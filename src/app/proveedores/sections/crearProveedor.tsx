@@ -1,10 +1,11 @@
 'use client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { useState } from 'react';
+import { useState, useEffect } from 'react'; // Importar useEffect
 import Swal from 'sweetalert2';
 import { useRouter } from 'next/navigation';
 import { useAuth } from "@/context/AuthContext";
+import Image from "next/image"; // Importar el componente Image de Next.js
 
 interface Props {
   setReload?: React.Dispatch<React.SetStateAction<number>>;
@@ -28,7 +29,6 @@ interface Proveedor {
 export default function CrearProveedor({ setReload }: Props) {
   const [ruc, setRuc] = useState('20554848720');
   const [pasos, setPasos] = useState(0);
-  // const [logoFile, setLogoFile] = useState<File | null>(null);
 
   const [proveedor, setProveedor] = useState<Proveedor>({
     ruc: '',
@@ -39,8 +39,26 @@ export default function CrearProveedor({ setReload }: Props) {
     logo: null
   });
 
+  const [logoPreview, setLogoPreview] = useState<string | null>(null); // Estado para la URL de vista previa del logo
+
   const { setLoged } = useAuth();
   const router = useRouter();
+
+  // useEffect para limpiar la URL del objeto cuando el componente se desmonte o el logo cambie
+  useEffect(() => {
+    if (!proveedor.logo) {
+      setLogoPreview(null);
+      return;
+    }
+
+    // Crear una URL de objeto para la vista previa del archivo
+    const objectUrl = URL.createObjectURL(proveedor.logo);
+    setLogoPreview(objectUrl);
+
+    // Limpiar la URL del objeto cuando el componente se desmonte o el logo cambie
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [proveedor.logo]);
+
 
   const obtenerDatosRuc = async () => {
     try {
@@ -51,11 +69,10 @@ export default function CrearProveedor({ setReload }: Props) {
           "Authorization": `Bearer ${process.env.NEXT_PUBLIC_API_PERU ?? ""}`,
         },
         body: JSON.stringify({ ruc: ruc }),
-
       });
 
       if (!res.ok) {
-        const errorData = await res.json(); // <-- leer detalle del error
+        const errorData = await res.json();
         console.error('Error del servidor:', errorData);
         throw new Error(errorData.message || res.statusText);
       }
@@ -63,28 +80,25 @@ export default function CrearProveedor({ setReload }: Props) {
       const datos = await res.json();
 
       if (datos.data.condicion === 'HABIDO') {
-
         setProveedor({
           ...proveedor,
           ruc: datos.data.ruc,
           razon_social: datos.data.nombre_o_razon_social,
         });
-
+        setRuc('');
         setPasos(1);
+      } else {
+        Swal.fire('Error', 'RUC no habido o inválido.', 'error');
       }
-      // console.log("Exito:", datos.data);
     } catch (error) {
       console.error('Error:', error);
       Swal.fire('Error', 'Hubo un error al consultar el RUC', 'error');
-
     }
   }
 
   const handleGuardar = async (proveedor: Proveedor) => {
-
     const fetchData = async () => {
       try {
-        // Crear FormData para enviar archivo
         const formData = new FormData();
         formData.append('ruc', proveedor.ruc);
         formData.append('razon_social', proveedor.razon_social);
@@ -99,9 +113,6 @@ export default function CrearProveedor({ setReload }: Props) {
         const response = await fetch('http://localhost:8000/api/proveedores/crear', {
           method: 'POST',
           credentials: 'include',
-          // headers: {
-          //   'Content-Type': 'application/json',
-          // },
           body: formData,
         });
 
@@ -131,11 +142,11 @@ export default function CrearProveedor({ setReload }: Props) {
           telefono: '',
           logo: null
         });
+        setLogoPreview(null); // Limpiar la vista previa después de guardar
         setReload?.((prev) => prev + 1);
         setTimeout(() => {
           setPasos(0);
         }, 5000);
-
 
       } catch (error) {
         console.error('Error:', error);
@@ -173,7 +184,7 @@ export default function CrearProveedor({ setReload }: Props) {
   }
 
   return (
-    <div className='flex'>
+    <div className='flex pb-20'>
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -257,15 +268,50 @@ export default function CrearProveedor({ setReload }: Props) {
                 setProveedor({ ...proveedor, logo: file });
               }}
             />
+            {/* Mostrar la vista previa del logo si existe */}
+            {logoPreview && (
+              <Image
+                src={logoPreview}
+                alt="Vista previa del logo"
+                width={100}
+                height={100}
+                className="mt-20"
+              />
+            )}
           </>
         )}
-        <Button
-          variant="blue"
-          size="boton"
-          className='mt-20'
-          type='submit' >
-          {pasos === 0 ? 'Validar ruc Proveedor' : 'Crear Proveedor'}
-        </Button>
+        <div className='flex gap-10'>
+          <Button
+            variant="blue"
+            size="boton"
+            className='mt-20'
+            type='submit' >
+            {pasos === 0 ? 'Validar ruc Proveedor' : 'Crear Proveedor'}
+          </Button>
+          {pasos === 1 && (
+            <Button
+              variant="red"
+              size="boton"
+              className='mt-20'
+              type='button'
+              onClick={() => {
+                setProveedor({
+                  ruc: '',
+                  razon_social: '',
+                  contacto: '',
+                  email: '',
+                  telefono: '',
+                  logo: null
+                });
+                setLogoPreview(null);
+                setRuc('');
+                setPasos(0);
+              }}>
+              Cancelar
+            </Button>
+          )}
+        </div>
+
       </form>
     </div>
   )

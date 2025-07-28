@@ -18,15 +18,15 @@ export default function PagePresentaciones() {
       <div className="w-full min-h-[80vh] grid md:grid-cols-2 grid-cols-1 gap-5">
         <div className="h-full md:p-20">
           <h2 className="md:pl-150 flex md:justify-start justify-center">Formas farmaceuticas</h2>
-          <div className="mt-20">
+          <div className="mt-20 pb-20">
             <ListarPresentaciones setActiva={setActiva} reload={reload} />
           </div>
         </div>
-        <div className="h-full md:p-20">
+        <div className="h-full md:p-20 pb-20">
           <EditarPresentacion activa={activa} setActiva={setActiva} setReload={setReload} />
         </div>
 
-        <div className="md:col-span-2 h-[20%] md:p-20">
+        <div className="md:col-span-2 h-[20%] md:p-20 pb-20">
           <CrearPresentacion setReload={setReload} />
         </div>
       </div>
