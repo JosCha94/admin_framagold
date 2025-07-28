@@ -147,6 +147,26 @@ export async function obtenerUnidadesMedida() {
   return jsonData.data;
 }
 
+export async function obtenerProveedores() {
+  const response = await fetch("http://localhost:8000/api/proveedores/listar", {
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+
+  const jsonData = await response.json();
+
+  if (!response.ok) {
+    throw {
+      status: response.status,
+      message: jsonData.message || response.statusText,
+    };
+  }
+
+  return jsonData.data;
+}
+
 export async function obtenerMarcas() {
   const response = await fetch("http://localhost:8000/api/marcas/listar", {
     credentials: "include",

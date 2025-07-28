@@ -66,7 +66,7 @@ const Header = () => {
               height={32}
             />
           </button>
-          <div className={`absolute z-50 top-[-23] md:w-450 w-screen min-h-full bg-white shadow-lg p-4 menu_mobile  transition-transform duration-300 ease-in-out ${isMenuOpen ? 'block md:right-[-44] right-[-16] translate-x-0' : 'hidden right-[-390] translate-x-full'
+          <div className={`absolute z-50 top-[-23] md:w-450 w-screen min-h-full bg-white shadow-lg p-4  menu_mobile  transition-transform duration-300 ease-in-out h-screen overflow-y-auto ${isMenuOpen ? 'md:right-[-44] right-[-16] translate-x-0' : 'right-[-390] translate-x-full'
             }`}>
             <div className="container  w-full h-90 flex justify-between items-center font-700  ">
               <Link href="/" className="logo md:hidden block">
@@ -91,7 +91,7 @@ const Header = () => {
                 />
               </button>
             </div>
-            <div className="grid justify-center items-center gap-20 [&_a]:text-black [&_a]:text-30 [&_a]:font-semibold  mt-20 [&_*]:text-center h-full">
+            <div className="grid justify-center items-center gap-20 [&_a]:text-black [&_a]:text-30 [&_a]:font-semibold  mt-20 [&_*]:text-center h-full pb-20">
               <Link href="/" onClick={toggleMenu}>Home</Link>
               {(loged?.roles?.some(role => role == 1) || loged?.roles?.some(role => role == 3)) && (
                 <Link href="/paginas" onClick={toggleMenu}>Paginas</Link>
@@ -114,7 +114,9 @@ const Header = () => {
               {(loged?.roles?.some(role => role == 1) || loged?.roles?.some(role => role == 5)) && (
                 <Link href="/entradas" onClick={toggleMenu}>Entradas</Link>
               )}
-              <Link href="/pedidos" onClick={toggleMenu}>Pedidos</Link>
+              {(loged?.roles?.some(role => role == 1) || loged?.roles?.some(role => role == 4) || loged?.roles?.some(role => role == 5)) && (
+                <Link href="/pedidos" onClick={toggleMenu}>Pedidos</Link>
+              )}
               {loged?.roles?.some(role => role == 1)
                 && (
                   <Link href="/usuarios" onClick={toggleMenu} >Usuarios</Link>

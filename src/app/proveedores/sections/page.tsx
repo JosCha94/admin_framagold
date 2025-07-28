@@ -1,12 +1,12 @@
 'use client'
 import { useState } from "react";
-import ListarPresentaciones from "./listarPresentaciones";
-import EditarPresentacion from "./editarPresentacion";
-import CrearPresentacion from "./crearPresentacion";
+import ListarProveedores from "./listarProveedor";
+import EditarProveedor from "./editarProveedor";
+import CrearProveedor from "./crearProveedor";
 import { useAuth } from "@/context/AuthContext";
 
-export default function PagePresentaciones() {
-  const [activa, setActiva] = useState<{ id: number, nombre: string, estado: number }>({ id: 0, nombre: "", estado: 0 });
+export default function PageProveedores() {
+  const [activa, setActiva] = useState<{ id: number, ruc: string, razon_social: string, contacto: string, email: string, telefono: string, logo: File | null, estado: number }>({ id: 0, ruc: "", razon_social: "", contacto: "", email: "", telefono: "", logo: null, estado: 0 });
   const [reload, setReload] = useState(0);
   const { loged } = useAuth();
 
@@ -17,17 +17,17 @@ export default function PagePresentaciones() {
     <section className="container w-full md:min-h-[80vh] bg-white2">
       <div className="w-full min-h-[80vh] grid md:grid-cols-2 grid-cols-1 gap-5">
         <div className="h-full md:p-20">
-          <h2 className="md:pl-150 flex md:justify-start justify-center">Presentaciones</h2>
+          <h2 className="md:pl-150 flex md:justify-start justify-center">Proveedores</h2>
           <div className="mt-20">
-            <ListarPresentaciones setActiva={setActiva} reload={reload} />
+            <ListarProveedores setActiva={setActiva} reload={reload} />
           </div>
         </div>
         <div className="h-full md:p-20">
-          <EditarPresentacion activa={activa} setActiva={setActiva} setReload={setReload} />
+          <EditarProveedor activa={activa} setActiva={setActiva} setReload={setReload} />
         </div>
 
         <div className="md:col-span-2 h-[20%] md:p-20">
-          <CrearPresentacion setReload={setReload} />
+          <CrearProveedor setReload={setReload} />
         </div>
       </div>
     </section >
