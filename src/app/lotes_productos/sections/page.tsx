@@ -33,14 +33,13 @@ export default function PageLotesProductos() {
   useEffect(() => {
 
     const obtenerDatos = async () => {
-      // if (loged?.roles?.some(role => role == 1) && loged?.roles?.some(role => role == 6)) {
-      //   return;
-      // }
       if (!loged?.roles?.some(role => role == 1) && !loged?.roles?.some(role => role == 5) && !loged?.roles?.some(role => role == 6)) {
         return;
       }
+
       try {
         const resultado = await obtenerCategorias();
+
         setCategorias(resultado.map((cat: { id: number; nombre: string }) => ({
           id: cat.id,
           nombre: cat.nombre,
@@ -67,7 +66,7 @@ export default function PageLotesProductos() {
       }
     };
     obtenerDatos();
-  }, []);
+  }, [loged]);
 
   if (!loged?.roles?.some(role => role == 1) && !loged?.roles?.some(role => role == 5) && !loged?.roles?.some(role => role == 6)) {
     return;

@@ -2,11 +2,11 @@ import React, { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Swal from 'sweetalert2';
-import { obtenerPresentaciones } from '@/lib/apis';
 import { useRouter } from 'next/navigation';
 import { useAuth } from "@/context/AuthContext";
 
 interface Lote {
+  producto: number;
   id: number;
   descripcion: string;
   stock: number;
@@ -22,13 +22,9 @@ interface Lote {
   presentacion_comercial?: string;
   presentacion: string;
   cantidad_por_presentacion: number;
+  merma: number;
 }
 
-
-interface Presentacion {
-  id: number;
-  nombre: string;
-}
 
 interface LotesProps {
   productoId: number;
@@ -43,9 +39,9 @@ export default function Lotes({ productoId }: LotesProps) {
 
   const [lotes, setLotes] = useState<Lote[]>([]);
   const [buscarLotes, setBuscarLotes] = useState("");
-  const [presentaciones, setPresentaciones] = useState<Presentacion[]>([]);
-  const [filtroPresentacion, setFiltroPresentacion] = useState<number | null>(null);
-  const [filtroActual, setFiltroActual] = useState('');
+  const [filtroActual, setFiltroActual] = useState<string>("");
+  const [filtroProducto, setFiltroProducto] = useState<number | null>(null);
+  const [mostrarSoloActivados, setMostrarSoloActivados] = useState(false);
   const [criterioBusqueda, setCriterioBusqueda] = useState("descripcion");
 
   const [editandoLote, setEditandoLote] = useState<number | null>(null);
@@ -55,8 +51,24 @@ export default function Lotes({ productoId }: LotesProps) {
     descripcion: ""
   });
 
+
+
   const { setLoged, loged } = useAuth();
   const router = useRouter();
+
+  function capitalizeWords(str: string) {
+    return str
+      .toLowerCase()
+      .split(' ')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  }
+
+  function formatConcentracion(conc: string) {
+    const num = parseFloat(conc);
+    if (isNaN(num)) return conc ?? ''; // por si es null, string o no numérico
+    return Number.isInteger(num) ? num.toString() : num.toFixed(2);
+  }
 
   const iniciarEdicion = (lote: Lote) => {
     setEditandoLote(lote.id);
@@ -148,7 +160,7 @@ export default function Lotes({ productoId }: LotesProps) {
   useEffect(() => {
     const obtenerLotes = async (productoId: number) => {
       try {
-        const res = await fetch(`http://localhost:8000/api/lotes/${productoId}`, {
+        const res = await fetch(`http://localhost:8000/api/lotes/listar`, {
           credentials: "include",
           headers: { "Content-Type": "application/json" },
         });
@@ -159,6 +171,7 @@ export default function Lotes({ productoId }: LotesProps) {
         }
 
         setLotes(data.data);
+        setFiltroProducto(productoId);
       } catch (error) {
         console.error('Error:', error);
         const err = error as CustomError;
@@ -187,51 +200,47 @@ export default function Lotes({ productoId }: LotesProps) {
     }
   }, [productoId]);
 
-  useEffect(() => {
-    const fetchPresentaciones = async () => {
-      try {
-        const resultado = await obtenerPresentaciones();
-        setPresentaciones(resultado);
-      } catch (error) {
-        console.error('Error:', error);
-        const err = error as CustomError;
-
-        if (err?.status === 401) {
-          Swal.fire({
-            icon: 'error',
-            title: 'Error',
-            text: 'Sesión expirada. Inicie sesión para continuar.',
-            confirmButtonText: 'Aceptar'
-          }).then((result) => {
-            if (result.isConfirmed) {
-              setLoged(null);
-              router.push('/');
-            }
-          });
-          return;
-        }
-        Swal.fire('Error', 'Hubo un error al listar las presentaciones', 'error');
-      }
-    };
-    fetchPresentaciones();
-  }, []);
+  // ----------- FILTRO LOTES ------------
 
   const lotesFiltrados = lotes
     .filter((lote) => {
+      if (mostrarSoloActivados) {
+        const hoy = new Date();
+        const fechaVencimiento = new Date(lote.vencimiento);
+
+        const esActivado = (
+          lote.estado === 1 &&
+          lote.precio_venta > 0 &&
+          lote.stock > 0 &&
+          fechaVencimiento > hoy
+        );
+
+        if (!esActivado) return false;
+      }
+
+
       if (criterioBusqueda === "descripcion") {
         return lote.descripcion.toLowerCase().includes(buscarLotes.toLowerCase());
       } else if (criterioBusqueda === "lote") {
         return lote.lote?.toLowerCase().includes(buscarLotes.toLowerCase());
-      }
-      return true;
-    })
-    .filter((lote) =>
-      filtroPresentacion ? lote.id_Presentacion === filtroPresentacion : true
-    );
+      } else if (criterioBusqueda === "marca") {
+        return lote.Marca?.toLowerCase().includes(buscarLotes.toLowerCase());
+      } else if (criterioBusqueda === "presentacion") {
+        // ✅ Buscar en la presentación (forma farmacéutica + concentración + unidad)
+        const presentacion = `${lote.forma_farmaceutica} ${lote.concentracion ?? ''} ${lote.unidad_medida ?? ''}`;
+        return presentacion.toLowerCase().includes(buscarLotes.toLowerCase());
+      } else if (criterioBusqueda === "presentacion_venta") {
+        // ✅ Buscar en la presentación de venta completa
+        const presentacionVenta = `${lote.presentacion} X ${lote.cantidad_por_presentacion ?? ''} ${lote.presentacion_comercial ?? ''}`;
+        return presentacionVenta.toLowerCase().includes(buscarLotes.toLowerCase());
 
-  const presentacionesLotes = [
-    ...new Set(lotes.map((lote) => lote.id_Presentacion)),
-  ];
+        return true;
+      }
+    })
+
+    .filter((lote) =>
+      filtroProducto ? lote.producto === filtroProducto : true
+    );
 
   return (
     <div className="md:container py-25">
@@ -241,63 +250,130 @@ export default function Lotes({ productoId }: LotesProps) {
           <p className="text-18 font-semibold">Buscar por:</p>
           <Input
             type="text"
-            placeholder="Buscar lote..."
+            placeholder={
+              criterioBusqueda === 'descripcion' ? "Buscar por descripción..." :
+                criterioBusqueda === 'lote' ? "Buscar por lote..." :
+                  criterioBusqueda === 'marca' ? "Buscar por marca..." :
+                    criterioBusqueda === 'presentacion' ? "Buscar por presentación..." :
+                      criterioBusqueda === 'presentacion_venta' ? "Buscar por presentación de venta..." :
+                        "Buscar lote..."
+            }
             value={buscarLotes}
             onChange={(e) => setBuscarLotes(e.target.value)}
             className="h-30 w-auto my-10"
           />
-          <Button
-            variant="blue_t"
-            size={"boton"}
-            className={`${criterioBusqueda === 'descripcion' ? "ring-2" : ""}`}
-            onClick={() => {
-              setCriterioBusqueda('descripcion')
-            }}
-          >Descripcíon
-          </Button>
-          <Button
-            variant="blue_t"
-            size={"boton"}
-            className={`${criterioBusqueda === 'lote' ? "ring-2" : ""}`}
-            onClick={() => {
-              setCriterioBusqueda('lote')
-            }}
-          >Lote
-          </Button>
-        </div>
-
-        <div className="w-fit">
-          <p className="text-18 font-semibold">Presentaciones</p>
-          <div className="flex gap-10 mt-10 mb-4">
+          <div className="flex gap-10">
             <Button
-              onClick={() => {
-                setFiltroPresentacion(null)
-                setFiltroActual('todos')
-              }}
               variant="blue_t"
-              size="boton"
-              className={`${filtroActual === 'todos' ? "ring-2" : ""}`}
-            >
-              Todos
+              size={"boton"}
+              className={`${criterioBusqueda === 'descripcion' ? "ring-2" : ""}`}
+              onClick={() => {
+                setCriterioBusqueda('descripcion')
+              }}
+            >Descripcíon
             </Button>
-            {presentacionesLotes.map((id) => {
-              const presentacion = presentaciones.find((p) => p.id === id);
-              return (
-                <Button
-                  key={id}
-                  onClick={() => {
-                    setFiltroPresentacion(id)
-                    setFiltroActual(presentacion?.nombre || '')
-                  }}
-                  variant="blue_t"
-                  size="boton"
-                  className={`${filtroActual === presentacion?.nombre ? "ring-2" : ""}`}
-                >
-                  {presentacion ? presentacion.nombre : "Desconocida"}
-                </Button>
-              );
-            })}
+            <Button
+              variant="blue_t"
+              size={"boton"}
+              className={`${criterioBusqueda === 'lote' ? "ring-2" : ""}`}
+              onClick={() => {
+                setCriterioBusqueda('lote')
+              }}
+            >Lote
+            </Button>
+            <Button
+              variant="blue_t"
+              size={"boton"}
+              className={`${criterioBusqueda === 'marca' ? "ring-2" : ""}`}
+              onClick={() => {
+                setCriterioBusqueda('marca')
+              }}
+            >Marca
+            </Button>
+            <Button
+              variant="blue_t"
+              size={"boton"}
+              className={`${criterioBusqueda === 'presentacion' ? "ring-2" : ""}`}
+              onClick={() => {
+                setCriterioBusqueda('presentacion')
+              }}
+            >Presentación
+            </Button>
+            <Button
+              variant="blue_t"
+              size={"boton"}
+              className={`${criterioBusqueda === 'presentacion_venta' ? "ring-2" : ""}`}
+              onClick={() => {
+                setCriterioBusqueda('presentacion_venta')
+              }}
+            >Presentación de venta
+            </Button>
           </div>
+          <div className="flex gap-10 mt-20">
+            <Button
+              variant="blue_t"
+              size={"boton"}
+              className={`${filtroActual === 'todos' ? "ring-2" : ""}`}
+              onClick={() => {
+                setFiltroActual("todos");
+                setFiltroProducto(null); // Quitar filtro por producto
+                setBuscarLotes(""); // Limpiar búsqueda
+                setCriterioBusqueda("descripcion"); // Resetear criterio
+                setMostrarSoloActivados(false); // ✅ Quitar filtro de activados
+              }}
+            >Ver todos los lotes
+            </Button>
+            <Button
+              variant="blue_t"
+              size={"boton"}
+              className={`${filtroActual === 'activados' ? "ring-2" : ""}`}
+              onClick={() => {
+                setFiltroProducto(null)
+                setFiltroActual("activados");
+                setMostrarSoloActivados(!mostrarSoloActivados);
+              }}
+            >Activados
+            </Button>
+          </div>
+
+
+        </div>
+        <div className="mt-0">
+          {lotesFiltrados.some(lote => {
+            const hoy = new Date();
+            const fechaVencimiento = new Date(lote.vencimiento);
+            const tresMesesDespues = new Date();
+            tresMesesDespues.setMonth(hoy.getMonth() + 3);
+            return fechaVencimiento >= hoy && fechaVencimiento <= tresMesesDespues;
+          }) && (
+              <p className="text-18 font-semibold text-center mb-10">Proximos a vencer:</p>
+            )}
+          {lotesFiltrados.length > 0 ? (
+            lotesFiltrados
+              .filter((lote) => {
+                // Calcular la fecha de vencimiento y la fecha límite (hoy + 3 meses)
+                const hoy = new Date();
+                const fechaVencimiento = new Date(lote.vencimiento);
+                const tresMesesDespues = new Date();
+                tresMesesDespues.setMonth(hoy.getMonth() + 3);
+                // Mostrar solo los lotes cuyo vencimiento sea en 3 meses o menos y que no estén vencidos
+                return fechaVencimiento >= hoy && fechaVencimiento <= tresMesesDespues;
+              })
+              .map((lote) => (
+                <Button
+                  key={lote.id}
+                  variant="blue_t"
+                  size={"boton"}
+                  className={`lote`}
+                  onClick={() => {
+                    setCriterioBusqueda('lote')
+                    setBuscarLotes(lote.lote);
+                  }}
+                >
+                  {lote.lote}
+                </Button>
+              ))
+          ) : ('')}
         </div>
       </div>
       <div className="flex flex-wrap justify-center gap-x-50 gap-y-50 py-60">
@@ -309,13 +385,15 @@ export default function Lotes({ productoId }: LotesProps) {
               )}
               <div>
                 <p><b>Lote:</b> {lote.lote}</p>
-                <p><b>Presentación:</b> {`${lote.forma_farmaceutica} ${lote.concentracion ?? ''} ${lote.unidad_medida ?? ''}`}</p>
-                <p><b>Presentacion de venta:</b>{`${lote.presentacion} X ${lote.cantidad_por_presentacion ?? ''} ${lote.presentacion_comercial ?? ''}`}</p>
+                <p>
+                  <b>Presentación:</b> {capitalizeWords(`${lote.forma_farmaceutica ? lote.forma_farmaceutica : lote.presentacion_comercial} ${formatConcentracion(lote.concentracion)} ${lote.unidad_medida ?? ''}`)}
+                </p>
+                <p><b>Presentacion de venta:</b> {capitalizeWords(`${lote.presentacion} X ${lote.cantidad_por_presentacion ?? ''} ${lote.presentacion_comercial ?? ''}`)}</p>
                 <p><b>Stock disponible:</b> {lote.stock}</p>
                 <p><b>Vencimiento:</b> {lote.vencimiento}</p>
                 <p><b>Marca:</b> {lote.Marca}</p>
-                {/* <p>Precio: {lote.precio_venta}</p>
-                <p>Estado: {lote.estado == 1 ? 'activo' : 'inactivo'}</p>*/}
+                {/* <p>Precio: {lote.precio_venta}</p>*/}
+                <p><b>Estado:</b> {lote.estado == 0 ? 'inactivo' : lote.estado == 1 ? 'activo' : lote.estado == 2 ? 'vencido' : lote.estado == 3 ? 'bloqueado' : ''}</p>
                 {editandoLote === lote.id ? (
                   // Modo edición
                   <div className="space-y-2 mt-2">
@@ -361,6 +439,7 @@ export default function Lotes({ productoId }: LotesProps) {
                         >
                           <option value={1}>Activo</option>
                           <option value={0}>Inactivo</option>
+                          <option value={3}>Inactivo</option>
                         </select>
                       </div>
                     )}
@@ -386,7 +465,10 @@ export default function Lotes({ productoId }: LotesProps) {
                   // Modo visualización
                   <div>
                     <p><b>Precio:</b> {lote.precio_venta}</p>
-                    <p><b>Estado:</b> {lote.estado == 1 ? 'activo' : 'inactivo'}</p>
+                    {/* <p><b>Estado:</b> {lote.estado == 1 ? 'activo' : 'inactivo'}</p> */}
+                    {lote.merma != 0 && (
+                      <p><b>Merma:</b> {lote.merma}</p>
+                    )}
                     <Button
                       variant="amarillo"
                       size="sm"

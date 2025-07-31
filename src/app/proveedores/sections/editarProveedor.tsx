@@ -6,6 +6,7 @@ import Swal from 'sweetalert2';
 import { useRouter } from 'next/navigation';
 import { useAuth } from "@/context/AuthContext";
 import Image from "next/image";
+import { useState } from "react";
 
 interface Props {
   activa: { id: number; ruc: string; razon_social: string; contacto: string; email: string; telefono: string; logo: File | null; estado: number; };
@@ -31,6 +32,7 @@ export default function EditarProveedor({ activa, setActiva, setReload }: Props)
 
   const { setLoged } = useAuth();
   const router = useRouter();
+  const [cambioLogo, setCambioLogo] = useState(false);
 
   const handleGuardar = async (proveedor: Proveedor) => {
     const fetchData = async () => {
@@ -41,6 +43,7 @@ export default function EditarProveedor({ activa, setActiva, setReload }: Props)
         formData.append('email', proveedor.email);
         formData.append('telefono', proveedor.telefono);
         formData.append('estado', proveedor.estado.toString());
+        formData.append('cambio', cambioLogo.toString());
 
         // IMPORTANTE: Añadir el campo _method para que Laravel interprete la petición como PUT
         formData.append('_method', 'PUT');
@@ -49,10 +52,12 @@ export default function EditarProveedor({ activa, setActiva, setReload }: Props)
           formData.append('logo', proveedor.logo);
         }
 
+        console.log(proveedor.logo);
+
         const response = await fetch('http://localhost:8000/api/proveedores/editar', {
-          method: 'POST', // Cambiar el método a POST
+          method: 'POST',
           credentials: 'include',
-          body: formData,
+          body: formData
         });
 
         const data = await response.json();
@@ -77,7 +82,9 @@ export default function EditarProveedor({ activa, setActiva, setReload }: Props)
 
         setTimeout(() => {
           setActiva({ id: 0, ruc: "", razon_social: "", contacto: "", email: "", telefono: "", logo: null, estado: 0 });
+          setCambioLogo(false);
         }, 5000);
+
 
       } catch (error) {
         console.error('Error:', error);
@@ -113,6 +120,87 @@ export default function EditarProveedor({ activa, setActiva, setReload }: Props)
     };
     fetchData();
   }
+
+  const handleGuardar2 = async (proveedor: Proveedor) => {
+
+    const fetchData = async () => {
+      try {
+        const response = await fetch('http://localhost:8000/api/proveedores/editar2', {
+          method: 'PUT',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            id: proveedor.id,
+            contacto: proveedor.contacto,
+            email: proveedor.email,
+            telefono: proveedor.telefono,
+            estado: proveedor.estado,
+          }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw {
+            status: response.status,
+            message: data?.message || response.statusText,
+            code: data?.code || undefined,
+          } satisfies CustomError;
+        }
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Éxito',
+          text: data.message,
+          timer: 3000,
+          showConfirmButton: false,
+        });
+
+        setReload?.((prev) => prev + 1);
+
+        setTimeout(() => {
+          setActiva({ id: 0, ruc: "", razon_social: "", contacto: "", email: "", telefono: "", logo: null, estado: 0 });
+          setCambioLogo(false);
+        }, 5000);
+
+      } catch (error) {
+        console.error('Error:', error);
+        const err = error as CustomError;
+
+        if (err?.status === 401) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Sesión expirada. Inicie sesión para continuar.',
+            confirmButtonText: 'Aceptar'
+          }).then((result) => {
+            if (result.isConfirmed) {
+              setLoged(null);
+              router.push('/');
+            }
+          });
+          return;
+        }
+
+        if (err?.status === 403) {
+          Swal.fire('Error', 'No tiene permisos para realizar esta acción.', 'error');
+          return;
+        }
+
+        if (err?.code === '23000') {
+          Swal.fire('Error', 'Ya existe un proveedor con ese ruc.', 'error');
+          return;
+        }
+
+        Swal.fire('Error', 'Ocurrió un error inesperado', 'error');
+      }
+    };
+    fetchData();
+  }
+
+
 
   return (
     activa.id !== 0 ? (
@@ -176,6 +264,7 @@ export default function EditarProveedor({ activa, setActiva, setReload }: Props)
           onChange={(e) => {
             const file = e.target.files?.[0] || null;
             setActiva({ ...activa, logo: file });
+            setCambioLogo(true);
           }}
         />
 
@@ -198,7 +287,7 @@ export default function EditarProveedor({ activa, setActiva, setReload }: Props)
           variant="blue"
           size="boton"
           className="mt-20"
-          onClick={() => handleGuardar({ id: activa.id, contacto: activa.contacto, email: activa.email, telefono: activa.telefono, logo: activa.logo, estado: activa.estado })} >
+          onClick={() => cambioLogo ? handleGuardar({ id: activa.id, contacto: activa.contacto, email: activa.email, telefono: activa.telefono, logo: activa.logo, estado: activa.estado }) : handleGuardar2({ id: activa.id, contacto: activa.contacto, email: activa.email, telefono: activa.telefono, logo: activa.logo, estado: activa.estado })} >
           Guardar Cambios
         </Button>
       </>

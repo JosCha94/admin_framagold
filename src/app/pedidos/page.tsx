@@ -105,8 +105,8 @@ export default function Pedidos() {
   };
 
   const estados = [
-    { valor: 0, texto: 'Pendiente' },
-    { valor: 1, texto: 'Procesando' },
+    { valor: 0, texto: 'Procesando' },
+    { valor: 1, texto: 'Pendiente' },
     { valor: 2, texto: 'Preparando' },
     { valor: 3, texto: 'Disponible' },
     { valor: 4, texto: 'Enviado' },

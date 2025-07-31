@@ -55,7 +55,7 @@ export default function Modal_editar({ id, estado, setIsActualizado }: Props) {
 
   if (loged?.roles?.some(role => role == 1 || role == 5)) {
     estados = [
-      { estado: '1', texto: 'Procesando' },
+      { estado: '1', texto: 'Pendiente' },
       { estado: '2', texto: 'Preparando' },
       { estado: '3', texto: 'Disponible' },
     ];
